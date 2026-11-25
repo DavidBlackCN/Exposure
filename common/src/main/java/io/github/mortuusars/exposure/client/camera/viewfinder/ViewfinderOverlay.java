@@ -19,13 +19,13 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
 
@@ -56,6 +56,7 @@ public class ViewfinderOverlay {
     protected float yRot;
     protected float xRot0;
     protected float yRot0;
+    private boolean mirrored;
 
     protected boolean forceDrawShutterOnNextFrame;
     protected long forceDrawShutterUntil = -1;
@@ -76,6 +77,7 @@ public class ViewfinderOverlay {
         this.yRot = Minecrft.get().gameRenderer.mainCamera().yRot();
         this.xRot0 = xRot;
         this.yRot0 = yRot;
+        this.mirrored = Minecrft.options().getCameraType().isMirrored();
     }
 
     public Rect2f getOpening() {
@@ -206,15 +208,12 @@ public class ViewfinderOverlay {
     }
 
     public void bobView(Matrix3x2fStack poseStack, DeltaTracker deltaTracker) {
-        if (Minecrft.get().getCameraEntity() instanceof Player pl) {
-            float walkDist = pl.walkAnimation.position(deltaTracker.getGameTimeDeltaTicks());
-            float strength = pl.walkAnimation.speed(deltaTracker.getGameTimeDeltaTicks());
-            float x = Mth.sin(walkDist * (float) Math.PI) * strength;
-            float y = Math.abs(Mth.cos(walkDist * (float) Math.PI) * strength);
-
+        if (Minecrft.get().getCameraEntity() instanceof AbstractClientPlayer pl) {
+            float phase = Minecrft.get().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.cameraEntityPartialTicks;
+            var bob = ViewfinderBob.sample(pl.avatarState(), phase);
             float delta = Math.min(deltaTracker.getGameTimeDeltaTicks(), 1f);
-            bobX = Mth.lerp(delta, bobX, x);
-            bobY = Mth.lerp(delta, bobY, y);
+            bobX = Mth.lerp(delta, bobX, bob.x);
+            bobY = Mth.lerp(delta, bobY, bob.y);
             double guiScale = Minecrft.get().getWindow().getGuiScale();
             poseStack.translate((float) (bobX * 100 / guiScale), (float) (bobY * 200 / guiScale));
             float scale = this.scale - (bobY * 0.25f);
@@ -239,11 +238,18 @@ public class ViewfinderOverlay {
     public void applyMovementDelay(Matrix3x2fStack poseStack, DeltaTracker deltaTracker) {
         float delta = Math.min(deltaTracker.getGameTimeDeltaTicks() * 0.6f, 1.0f);
         xRot0 = Mth.lerp(delta, xRot0, xRot);
-        yRot0 = Mth.lerp(delta, yRot0, yRot);
+        yRot0 = Mth.rotLerp(delta, yRot0, yRot);
         xRot = Minecrft.get().gameRenderer.mainCamera().xRot();
         yRot = Minecrft.get().gameRenderer.mainCamera().yRot();
+        boolean nowMirrored = Minecrft.options().getCameraType().isMirrored();
+        if (nowMirrored != mirrored) {
+            // F5 turns the lens 180 degrees instantly; this isn't hand movement.
+            mirrored = nowMirrored;
+            xRot0 = xRot;
+            yRot0 = yRot;
+        }
         double guiScale = Minecrft.get().getWindow().getGuiScale();
-        double horizontalDelay = (yRot - yRot0) / guiScale * 3;
+        double horizontalDelay = Mth.wrapDegrees(yRot - yRot0) / guiScale * 3;
         double verticalDelay = (xRot - xRot0) / guiScale * 3;
         poseStack.translate((float) -horizontalDelay, (float) -verticalDelay);
     }
