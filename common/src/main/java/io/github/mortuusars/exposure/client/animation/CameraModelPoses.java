@@ -2,6 +2,10 @@ package io.github.mortuusars.exposure.client.animation;
 
 import com.google.common.base.Preconditions;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -18,5 +22,16 @@ public class CameraModelPoses {
 
     public static @NotNull CameraPoses get(CameraItem item) {
         return POSES.getOrDefault(item, DEFAULT);
+    }
+
+    public static void applySelfieIfActive(HumanoidModel<?> model, AvatarRenderState state) {
+        applySelfieIfActive(model, state, state.rightHandItemStack, HumanoidArm.RIGHT);
+        applySelfieIfActive(model, state, state.leftHandItemStack, HumanoidArm.LEFT);
+    }
+
+    private static void applySelfieIfActive(HumanoidModel<?> model, AvatarRenderState state, ItemStack stack, HumanoidArm arm) {
+        if (stack.getItem() instanceof CameraItem camera && camera.isActive(stack) && camera.isInSelfieMode(stack)) {
+            get(camera).applySelfie(model, state, arm);
+        }
     }
 }

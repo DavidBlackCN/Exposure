@@ -1,15 +1,21 @@
 package io.github.mortuusars.exposure.client.animation;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.mortuusars.exposure.client.render.SelfieRenderState;
 import io.github.mortuusars.exposure.client.util.Minecrft;
 import io.github.mortuusars.exposure.world.entity.CameraOperator;
 import io.github.mortuusars.exposure.world.entity.CameraStandEntity;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 public class CameraPoses {
     public void applyHolding(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {
@@ -34,21 +40,30 @@ public class CameraPoses {
         model.hat.loadPose(model.head.storePose());
     }
 
-    public void applySelfie(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm, boolean undoArmBobbing) {
+    public void applySelfie(HumanoidModel<?> model, AvatarRenderState state, HumanoidArm arm) {
         ModelPart cameraArm = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
-
-        // Arm follows camera:
-        cameraArm.xRot = (model.head.xRot + Math.abs(model.head.xRot * 0.13f)) + (-(float) Math.PI / 2F);
-        cameraArm.yRot = model.head.yRot;
-        if (Minecrft.get().getCameraEntity() == entity) {
-            cameraArm.yRot += (arm == HumanoidArm.RIGHT ? -0.25f : 0.25f);
+        var viewer = Minecrft.get().getCameraEntity();
+        var mount = ((SelfieRenderState) state).exposure$getLensMount();
+        // For our own lens use this frame's view, not a head another animation may have smoothed.
+        float pitch = mount != null ? state.xRot * Mth.DEG_TO_RAD : model.head.xRot;
+        float yaw = mount != null ? state.yRot * Mth.DEG_TO_RAD : model.head.yRot;
+        poseSelfieArm(cameraArm, pitch, yaw, arm, viewer != null && viewer.getId() == state.id);
+        if (mount != null) {
+            var root = new PoseStack();
+            model.root().translateAndRotate(root);
+            var rootPose = root.last().pose();
+            if (Math.abs(rootPose.determinant3x3()) < 1e-8f) return;
+            var armParentMount = new Matrix4f(rootPose).invertAffine().transformPosition(mount, new Vector3f());
+            SelfieShoulderAim.aim(cameraArm, arm, state.skin.model() == PlayerModelType.SLIM, armParentMount);
         }
+    }
 
-        if (model.head.xRot <= 0) {
-            cameraArm.zRot = (model.head.xRot * 0.15f) * (arm == HumanoidArm.RIGHT ? -1 : 1);
-        } else {
-            cameraArm.zRot = (model.head.xRot * 0.22f) * (arm == HumanoidArm.RIGHT ? -1 : 1);
-        }
+    // Start from the official pose and roll. Only the viewing player has a physical lens target.
+    static void poseSelfieArm(ModelPart cameraArm, float pitch, float yaw, HumanoidArm arm, boolean isViewEntity) {
+        if (isViewEntity) yaw += arm == HumanoidArm.RIGHT ? -0.25f : 0.25f;
+        cameraArm.xRot = pitch + Math.abs(pitch * 0.13f) - Mth.HALF_PI;
+        cameraArm.yRot = yaw;
+        cameraArm.zRot = pitch * (pitch <= 0 ? 0.15f : 0.22f) * (arm == HumanoidArm.RIGHT ? -1 : 1);
     }
 
     public void applyDisassembled(HumanoidModel<?> model, LivingEntity entity, HumanoidArm arm) {

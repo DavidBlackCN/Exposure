@@ -5,12 +5,14 @@
   "minVersion": "0.8",
   "client": [
     "client.AnvilScreenMixin",
+    "client.AvatarRenderStateMixin",
     "client.CameraMixin",
     "client.ClientPacketListenerMixin",
     "client.EntityMixin",
     "client.ExposureLightTextureMixin",
     "client.GameRendererMixin",
     "client.GuiMixin",
+    "client.HumanoidModelMixin",
     "client.ItemFrameRendererMixin",
     "client.ItemFrameRenderStateMixin",
     "client.ItemTintSourcesMixin",
@@ -18,10 +20,12 @@
     "client.KeyBindTooltipMixin",
     "client.KeyboardHandlerMixin",
     "client.KeyMappingMixin",
+    "client.LivingEntityRendererMixin",
     "client.LocalPlayerMixin",
     "client.MinecraftMixin",
     "client.MouseHandlerMixin",
     "client.MultiPlayerGameModeMixin",
+    "client.PlayerModelMixin",
     "client.ScreenGuiMixin"
   ],
   "mixins": [
