@@ -38,6 +38,7 @@ public class CameraClient {
             camera.map((item, stack) -> item.deactivate(camera.getHolder().asHolderEntity(), stack));
             operator.removeActiveExposureCamera();
         });
+        removeViewfinder();
         Packets.sendToServer(ActiveCameraDeactivateCommonPacket.INSTANCE);
     }
 

@@ -8,6 +8,7 @@
     "client.AvatarRenderStateMixin",
     "client.CameraMixin",
     "client.ClientPacketListenerMixin",
+    "client.ConditionalItemModelPropertiesMixin",
     "client.EntityMixin",
     "client.ExposureLightTextureMixin",
     "client.GameRendererMixin",

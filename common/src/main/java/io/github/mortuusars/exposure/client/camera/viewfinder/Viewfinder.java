@@ -33,7 +33,6 @@ public class Viewfinder {
                   controlsScreen = null;
               } else {
                   CameraClient.deactivate();
-                  close();
               }
           }),
           Key.press(KeyboardHandler.getCameraControlsKey())

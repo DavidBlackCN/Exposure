@@ -66,9 +66,11 @@ public class ViewfinderSelfie {
                 : CameraType.FIRST_PERSON;
 
         Minecrft.options().setCameraType(newCameraType);
+        updateSelfieMode();
     }
 
     public void updateSelfieMode() {
+        if (!camera.isActive()) return;
         boolean inSelfieMode = Minecrft.options().getCameraType() == CameraType.THIRD_PERSON_FRONT;
         if (camera.inSelfieMode() != inSelfieMode) {
             CameraSettings.SELFIE_MODE.setAndSync(camera, inSelfieMode);

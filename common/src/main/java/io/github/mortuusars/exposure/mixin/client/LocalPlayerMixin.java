@@ -27,8 +27,6 @@ public abstract class LocalPlayerMixin extends Player {
 
     @Inject(method = "tick", at = @At("RETURN"))
     private void onTick(CallbackInfo ci) {
-        CameraClient.tick();
-
         CameraOperator operator = CameraOperator.of((LocalPlayer) (Object) this);
         Camera camera = operator.getActiveExposureCamera();
         if (camera != null && !camera.isActive()) {
@@ -41,5 +39,7 @@ public abstract class LocalPlayerMixin extends Player {
             else CameraClient.setupViewfinder(camera);
             exposure$previousCamera = camera;
         }
+        // Never let a closing viewfinder re-enable selfie mode on the just-deactivated stack.
+        CameraClient.tick();
     }
 }
