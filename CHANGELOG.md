@@ -9,6 +9,8 @@
 - Fixed the selfie stick lagging behind the camera during fast turns, including when Not Enough Animations is installed. The stick stays aligned with the hand instead of pivoting at the wrist.
 - Fixed an extended selfie stick flashing for one frame after closing the viewfinder.
 - Reduced viewfinder jitter while walking and fixed the overlay jumping when switching selfie mode or turning across the yaw boundary.
+- Fixed photo album notes not accepting text after a click. You can now edit notes on either page and drag to select text.
+- Fixed the title field not accepting text when signing a photo album. Both notes and titles now support IME input, including Chinese ([#5](https://github.com/HanLax93/Exposure/issues/5)).
 
 ## 0.1.2 - 2026-11-02
 - Fixed Exposure's Jade plugin failing to load on Minecraft 26.3.
