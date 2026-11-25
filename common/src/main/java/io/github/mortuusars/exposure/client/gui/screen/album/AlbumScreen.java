@@ -355,7 +355,8 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
         for (Page page : pages) {
             if (getMenu().isAlbumEditable() && button == InputConstants.MOUSE_BUTTON_RIGHT && page.isMouseOver(page.noteArea, mouseX, mouseY)) {
                 page.noteWidget.ifLeft(box -> {
-                    box.setText(""); // Clear the note
+                    box.setText("");
+                    box.setCursorToEnd(); // The previous selection no longer exists.
                 });
                 return true;
             }
@@ -417,13 +418,11 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
 
     @Override
     public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
-        double mouseX = event.x();
-        double mouseY = event.y();
         int button = event.button();
         if (isInAddingMode())
             return super.mouseDragged(event, dragX, dragY);
         else
-            return this.getFocused() != null && this.isDragging() && button == 0
+            return this.getFocused() != null && this.isDragging() && button == InputConstants.MOUSE_BUTTON_LEFT
                     && this.getFocused().mouseDragged(event, dragX, dragY);
     }
 

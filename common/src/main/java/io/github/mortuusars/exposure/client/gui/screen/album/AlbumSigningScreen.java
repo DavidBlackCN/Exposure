@@ -66,7 +66,10 @@ public class AlbumSigningScreen extends Screen {
                 CANCEL_BUTTON_SPRITE, b -> cancelSigning(), Component.translatable("gui.exposure.album.cancel_signing"));
         cancelSigningButton.setTooltip(Tooltip.create(Component.translatable("gui.exposure.album.cancel_signing")));
         addRenderableWidget(cancelSigningButton);
+    }
 
+    @Override
+    protected void setInitialFocus() {
         setInitialFocus(titleTextBox);
     }
 
@@ -104,10 +107,10 @@ public class AlbumSigningScreen extends Screen {
 
     private void renderLabels(GuiGraphicsExtractor guiGraphics) {
         MutableComponent component = Component.translatable("gui.exposure.album.enter_title");
-        guiGraphics.text(font, component,  leftPos + 149 / 2 - font.width(component) / 2, topPos + 50, 0xf5ebd0, false);
+        guiGraphics.text(font, component, leftPos + 149 / 2 - font.width(component) / 2, topPos + 50, 0xFFF5EBD0, false);
 
         component = Component.translatable("gui.exposure.album.by_author", Minecrft.player().getScoreboardName());
-        guiGraphics.text(font, component, leftPos + 149 / 2 - font.width(component) / 2, topPos + 84, 0xc7b496, false);
+        guiGraphics.text(font, component, leftPos + 149 / 2 - font.width(component) / 2, topPos + 84, 0xFFC7B496, false);
     }
 
     protected void signAlbum() {

@@ -1,7 +1,6 @@
 package io.github.mortuusars.exposure.client.gui.screen.element.textbox;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.mortuusars.exposure.util.Pos2i;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
@@ -9,16 +8,19 @@ import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.IMEPreeditOverlay;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -42,6 +44,7 @@ public class TextBox extends AbstractWidget {
     protected int frameTick;
     protected long lastClickTime;
     protected int lastIndex = -1;
+    private @Nullable IMEPreeditOverlay preeditOverlay;
 
     public TextBox(@NotNull Font font, int x, int y, int width, int height,
                    Supplier<String> textGetter, Consumer<String> textSetter) {
@@ -142,8 +145,17 @@ public class TextBox extends AbstractWidget {
             guiGraphics.text(this.font, lineInfo.asComponent, getX() + lineInfo.x, getY() + lineInfo.y, getCurrentFontColor(), false);
         }
         this.renderHighlight(guiGraphics, displayCache.selectionAreas);
-        if (isFocused())
+        if (capturesInput()) {
             this.renderCursor(guiGraphics, displayCache.cursorPos, displayCache.cursorAtEnd);
+            Pos2i caret = convertLocalToScreen(displayCache.cursorPos);
+            if (preeditOverlay != null) {
+                preeditOverlay.updateInputPosition(caret.x, caret.y);
+                guiGraphics.setPreeditOverlay(preeditOverlay);
+            } else {
+                Minecraft.getInstance().textInputManager().setTextInputArea(caret.x, caret.y,
+                        caret.x + 1, caret.y + font.lineHeight);
+            }
+        }
     }
 
     protected void renderHighlight(GuiGraphicsExtractor guiGraphics, Rect2i[] highlightAreas) {
@@ -181,11 +193,30 @@ public class TextBox extends AbstractWidget {
     }
 
     @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        notifyTextInputFocus(focused);
+    }
+
+    void notifyTextInputFocus(boolean focused) {
+        Minecraft.getInstance().onTextInputFocusChange(this, focused);
+    }
+
+    @Override
+    public boolean capturesInput() {
+        return isFocused() && isActive();
+    }
+
+    @Override
+    public boolean preeditUpdated(@Nullable PreeditEvent event) {
+        // Composition is transient; only committed charTyped events change the album.
+        preeditOverlay = event != null && capturesInput() ? new IMEPreeditOverlay(event, font, font.lineHeight + 1) : null;
+        return true;
+    }
+
+    @Override
     public boolean keyPressed(KeyEvent event) {
-        int keyCode = event.key();
-        int scanCode = event.keycode();
-        int modifiers = event.modifiers();
-        if (!isFocused())
+        if (!capturesInput())
             return false;
         boolean handled = handleKeyPressed(event);
         if (handled)
@@ -224,7 +255,7 @@ public class TextBox extends AbstractWidget {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (!isFocused())
+        if (!capturesInput())
             return false;
 
         boolean typed = textFieldHelper.charTyped(event);
@@ -234,48 +265,43 @@ public class TextBox extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        if (isHovered && visible && isActive() && button == 0) {
-            long currentTime = Util.getMillis();
-            DisplayCache displayCache = getDisplayCache();
-            int index = displayCache.getIndexAtPosition(font, convertScreenToLocal(new Pos2i((int) mouseX, (int) mouseY)));
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (!isValidClickButton(event.buttonInfo()) || !isMouseOver(event.x(), event.y()))
+            return false;
 
-            if (index >= 0) {
-                if (index == lastIndex && currentTime - lastClickTime < 250L) {
-                    if (!textFieldHelper.isSelecting()) {
-                        selectWord(index);
-                    } else {
-                        textFieldHelper.selectAll();
-                    }
-                } else {
-                    textFieldHelper.setCursorPos(index, Minecraft.getInstance().hasShiftDown());
-                }
-                clearDisplayCache();
-            }
-
-            lastIndex = index;
-            lastClickTime = currentTime;
-            return true;
-        }
-
-        return false;
+        // Like a vanilla text field, placing the caret doesn't play a button sound.
+        onClick(event, doubleClick);
+        return true;
     }
 
     @Override
-    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dragX, double dragY) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
-        if (button == 0) {
-            DisplayCache displayCache = this.getDisplayCache();
-            int index = displayCache.getIndexAtPosition(this.font, this.convertScreenToLocal(new Pos2i((int) mouseX, (int) mouseY)));
-            this.textFieldHelper.setCursorPos(index, true);
-            this.clearDisplayCache();
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        long currentTime = Util.getMillis();
+        int index = indexAt(event);
+        if (index >= 0) {
+            if (index == lastIndex && currentTime - lastClickTime < 250L) {
+                if (!textFieldHelper.isSelecting()) {
+                    selectWord(index);
+                } else {
+                    textFieldHelper.selectAll();
+                }
+            } else {
+                textFieldHelper.setCursorPos(index, event.hasShiftDown());
+            }
+            clearDisplayCache();
         }
-        return true;
+        lastIndex = index;
+        lastClickTime = currentTime;
+    }
+
+    @Override
+    protected void onDrag(MouseButtonEvent event, double dragX, double dragY) {
+        textFieldHelper.setCursorPos(indexAt(event), true);
+        clearDisplayCache();
+    }
+
+    private int indexAt(MouseButtonEvent event) {
+        return getDisplayCache().getIndexAtPosition(font, convertScreenToLocal(new Pos2i((int) event.x(), (int) event.y())));
     }
 
     protected void selectWord(int index) {
