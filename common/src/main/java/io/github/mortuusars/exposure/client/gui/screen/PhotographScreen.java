@@ -37,6 +37,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.lwjgl.sdl.SDLScancode;
 
 import java.io.File;
 import java.util.*;
@@ -58,7 +59,7 @@ public class PhotographScreen extends Screen {
     protected final KeyBindings keyBindings = KeyBindings.of(
             Key.press(Minecrft.options().keyInventory).executes(this::onClose),
             Key.press(InputConstants.KEY_ADD).or(Key.press(InputConstants.KEY_EQUALS)).executes(zoom::zoomIn),
-            Key.press(InputConstants.KEY_MINUS).executes(zoom::zoomOut),
+            Key.press(SDLScancode.SDL_SCANCODE_KP_MINUS).or(Key.press(InputConstants.KEY_MINUS)).executes(zoom::zoomOut),
             Key.press(Modifier.CONTROL, InputConstants.KEY_I).executes(this::dropAsItem),
             Key.press(Modifier.CONTROL, InputConstants.KEY_C).executes(this::copyIdentifierToClipboard),
             Key.press(Modifier.CONTROL | Modifier.SHIFT, InputConstants.KEY_C).executes(this::copySavedFilePathToClipboard),

@@ -31,6 +31,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
+import org.lwjgl.sdl.SDLScancode;
 
 import java.util.Arrays;
 import java.util.List;
@@ -353,7 +354,7 @@ public class ViewfinderCameraControlsScreen extends Screen {
         if (keyCode == InputConstants.KEY_ADD || keyCode == InputConstants.KEY_EQUALS) {
             viewfinder.zoom().zoom(ZoomDirection.IN, true);
             return true;
-        } else if (keyCode == 333 /*KEY_SUBTRACT*/ || keyCode == InputConstants.KEY_MINUS) {
+        } else if (keyCode == SDLScancode.SDL_SCANCODE_KP_MINUS || keyCode == InputConstants.KEY_MINUS) {
             viewfinder.zoom().zoom(ZoomDirection.OUT, true);
             return true;
         }

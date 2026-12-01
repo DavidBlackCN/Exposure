@@ -27,7 +27,8 @@
     "client.MouseHandlerMixin",
     "client.MultiPlayerGameModeMixin",
     "client.PlayerModelMixin",
-    "client.ScreenGuiMixin"
+    "client.ScreenGuiMixin",
+    "compat.easy_anvils.ModAnvilScreenMixin"
   ],
   "mixins": [
     "AnvilMenuMixin",
@@ -42,7 +43,8 @@
     "PotionContentsMixin",
     "ServerEntityMixin",
     "ServerGamePacketListenerMixin",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "compat.easy_anvils.ModAnvilMenuMixin"
   ],
   "injectors": {
     "defaultRequire": 1
