@@ -1,2 +1,3 @@
 - 🔧 build(fabric): 固定 26.3 的 Gradle、Loom 和 Architectury 工具链，使用 Fabric 版 Jade 和 Real Camera API 编译。
 - 🐛 fix(resources): 修正胶卷冲洗和照片复制的配方奖励、结构宝箱照片与暗房台掉落，并更新三色滤镜和示例包的资源引用。
+- ✨ feat(rei): 添加照片打印、堆叠和相框说明，并同步服务端胶卷冲洗与照片复制配方。

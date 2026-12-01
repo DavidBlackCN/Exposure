@@ -28,6 +28,12 @@
     "jei_mod_plugin": [
       "io.github.mortuusars.exposure.integration.jei.ExposureJeiPlugin"
     ],
+    "rei_common": [
+      "io.github.mortuusars.exposure.integration.rei.ExposureReiCommonPlugin"
+    ],
+    "rei_client": [
+      "io.github.mortuusars.exposure.integration.rei.ExposureReiClientPlugin"
+    ],
     "jade": [
       "io.github.mortuusars.exposure.integration.jade.ExposureJadePlugin"
     ]
