@@ -464,6 +464,7 @@ public class Config {
                                       "cdn.discordapp.com",
                                       "media.discordapp.net",
                                       "raw.githubusercontent.com"),
+                                () -> "",
                                 o -> true);
 
                     URL_LOADING_ALLOWED_SUBDOMAINS = builder
@@ -472,6 +473,7 @@ public class Config {
                                 List.of("multiplayer_url_loading_allowed_subdomains"),
                                 () -> List.of(".imgur.com",
                                       ".discordapp.com"),
+                                () -> "",
                                 o -> true);
 
                     builder.pop();
@@ -509,11 +511,11 @@ public class Config {
                 SHOW_JEI_INFORMATION = builder
                         .comment("Useful information about some items will be shown in JEI description category. Default: true")
                         .define("jei_information", true);
-                REAL_CAMERA_DISABLE_IN_VIEWFINDER = builder
-                        .comment("[Real Camera] Disable player model rendering when looking through viewfinder. Default: true")
                 SHOW_REI_INFORMATION = builder
                         .comment("Show photograph frame information in REI. Default: true")
                         .define("rei_information", true);
+                REAL_CAMERA_DISABLE_IN_VIEWFINDER = builder
+                        .comment("[Real Camera] Disable player model rendering when looking through viewfinder. Default: true")
                         .define("real_camera_disable_in_viewfinder", true);
                 builder.pop();
             }

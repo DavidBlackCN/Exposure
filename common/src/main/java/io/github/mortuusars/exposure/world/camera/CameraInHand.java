@@ -29,15 +29,15 @@ public class CameraInHand extends Camera {
     }
 
     @Override
-    public boolean deactivate() {
-        if (super.deactivate()) return true;
+    public boolean deactivate(Player operator) {
+        if (super.deactivate(operator)) return true;
 
         InteractionHand oppositeHand = getHand() == InteractionHand.MAIN_HAND
                 ? InteractionHand.OFF_HAND
                 : InteractionHand.MAIN_HAND;
         ItemStack itemInHand = ((LivingEntity) getHolder()).getItemInHand(oppositeHand);
         if (getId().matches(itemInHand) && itemInHand.getItem() instanceof CameraItem cameraItem && cameraItem.isActive(itemInHand)) {
-            cameraItem.deactivate(getHolder().asHolderEntity(), itemInHand);
+            cameraItem.deactivate(operator, getHolder().asHolderEntity(), itemInHand);
             return true;
         }
 
@@ -45,7 +45,7 @@ public class CameraInHand extends Camera {
             for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
                 ItemStack stack = player.getInventory().getItem(slot);
                 if (getId().matches(stack) && stack.getItem() instanceof CameraItem cameraItem && cameraItem.isActive(stack)) {
-                    cameraItem.deactivate(getHolder().asHolderEntity(), stack);
+                    cameraItem.deactivate(operator, player, stack);
                     return true;
                 }
             }

@@ -7,6 +7,7 @@ import io.github.mortuusars.exposure.client.camera.CameraClient;
 import io.github.mortuusars.exposure.client.input.*;
 import io.github.mortuusars.exposure.client.util.Minecrft;
 import io.github.mortuusars.exposure.world.camera.Camera;
+import io.github.mortuusars.exposure.world.camera.CameraOnStand;
 import io.github.mortuusars.exposure.world.item.camera.CameraItem;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,7 @@ public class Viewfinder {
     protected final ViewfinderOverlay overlay;
     protected final ViewfinderShader shader;
     protected final ViewfinderSelfie selfie;
+    private @Nullable Runnable restorePerspective;
 
     protected KeyBindings keyBindings = KeyBindings.of(
           Key.press(Minecrft.options().keyAttack).executes(() -> !canAttack()),
@@ -131,7 +133,15 @@ public class Viewfinder {
         Minecrft.get().gui.setScreen(controlsScreen);
     }
 
+    public void setup() {
+        restorePerspective = CameraClient.useCameraPerspective(!(camera instanceof CameraOnStand));
+    }
+
     public void close() {
+        if (restorePerspective != null) {
+            restorePerspective.run();
+            restorePerspective = null;
+        }
         if (shader != null) {
             shader.close();
         }

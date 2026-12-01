@@ -20,6 +20,7 @@ import java.net.IDN;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -64,8 +65,8 @@ public class UrlCaptureTask extends Task<Result<Image>> {
         return switch (Config.Client.URL_LOADING.get()) {
             case ALL -> true;
             case ONLY_ALLOWED_DOMAINS -> {
-                if (!Config.Client.URL_LOADING_ALLOWED_DOMAINS.get().contains(host)
-                      && Config.Client.URL_LOADING_ALLOWED_SUBDOMAINS.get().stream().noneMatch(host::endsWith)) {
+                if (!isAllowedHost(host, Config.Client.URL_LOADING_ALLOWED_DOMAINS.get(),
+                        Config.Client.URL_LOADING_ALLOWED_SUBDOMAINS.get())) {
                     LOGGER.error("Domain is not allowed for image loading. URL: {}", uri);
                     io.github.mortuusars.exposure.util.PlayerUtil.displayClientMessage(Minecrft.player(), Component.literal("Domain is not allowed for image projecting.")
                           .withStyle(ChatFormatting.RED), false);
@@ -97,6 +98,11 @@ public class UrlCaptureTask extends Task<Result<Image>> {
                 yield false;
             }
         };
+    }
+
+    static boolean isAllowedHost(String host, List<? extends String> domains, List<? extends String> suffixes) {
+        return domains.contains(host)
+                || suffixes.stream().anyMatch(suffix -> !suffix.isEmpty() && host.endsWith(suffix));
     }
 
     @Override

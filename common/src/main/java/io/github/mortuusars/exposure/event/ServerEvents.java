@@ -43,7 +43,7 @@ public class ServerEvents {
             io.github.mortuusars.exposure.world.entity.CameraOperator.of(player).getActiveExposureCameraOptional().ifPresentOrElse(
                     camera -> {
                         io.github.mortuusars.exposure.world.entity.CameraOperator.of(player).removeActiveExposureCamera();
-                        cameraItem.deactivate(player, droppedItem);
+                        cameraItem.deactivate(player, player, droppedItem);
                     },
                     () -> cameraItem.setActive(droppedItem, false));
         }

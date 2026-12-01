@@ -424,13 +424,14 @@ public class CameraStandEntity extends Entity implements CameraHolder {
     }
 
     public void stopControlling() {
+        CameraOperator operator = operator();
         if (getCamera().getItem() instanceof CameraItem cameraItem && cameraItem.isActive(getCamera())) {
-            cameraItem.deactivate(this, getCamera());
+            cameraItem.deactivate(operator != null ? operator.asOperatorEntity() : this, this, getCamera());
         }
-        if (operator() != null) {
+        if (operator != null) {
             if (isClientSide()) {
                 CameraClient.resetCameraEntity();
-            } else if (operator() instanceof ServerPlayer serverPlayer) {
+            } else if (operator instanceof ServerPlayer serverPlayer) {
                 // This method is usually called on both sides, but in the case of client/server desync,
                 // (which is sometimes happening on contraptions)
                 // this will ensure that client will be updated properly, otherwise cameraEntity will not be set back to player.
@@ -509,7 +510,7 @@ public class CameraStandEntity extends Entity implements CameraHolder {
         @Nullable CameraOperator operator = operator();
         if (operator == null) {
             if (getCamera().getItem() instanceof CameraItem cameraItem && cameraItem.isActive(getCamera())) {
-                cameraItem.deactivate(this, getCamera());
+                cameraItem.deactivate(this, this, getCamera());
             }
         } else {
             if (!isInInteractionRange(operator.asOperatorEntity())) {

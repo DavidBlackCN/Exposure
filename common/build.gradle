@@ -42,6 +42,7 @@ dependencies {
     compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
 
     compileOnlyApi "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly("maven.modrinth:shoulder-surfing-reloaded:N8UWreTM")
 
     compileOnly("maven.modrinth:real-camera:${realcamera_fabric_version}")
     testImplementation(platform("org.junit:junit-bom:${project.property("jupiterVersion")}"))

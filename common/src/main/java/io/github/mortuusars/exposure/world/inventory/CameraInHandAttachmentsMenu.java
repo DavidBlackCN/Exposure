@@ -9,6 +9,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -90,6 +91,14 @@ public class CameraInHandAttachmentsMenu extends AbstractCameraAttachmentsMenu {
             // Fixes item not updating properly when not in "Inventory" tab of creative inventory
             player.getInventory().setItem(cameraSlotIndex, getCameraStack());
         }
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ContainerInput input, Player player) {
+        if (input == ContainerInput.SWAP && button == cameraSlotIndex) {
+            return;
+        }
+        super.clicked(slotId, button, input, player);
     }
 
     @Override

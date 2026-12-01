@@ -16,6 +16,7 @@ import io.github.mortuusars.exposure.world.camera.capture.Projection;
 import io.github.mortuusars.exposure.world.camera.film.properties.FilmProperties;
 import io.github.mortuusars.exposure.world.camera.frame.*;
 import io.github.mortuusars.exposure.world.entity.CameraHolder;
+import io.github.mortuusars.exposure.world.entity.CameraOperator;
 import io.github.mortuusars.exposure.world.entity.CameraStandEntity;
 import io.github.mortuusars.exposure.world.item.FilmRollItem;
 import io.github.mortuusars.exposure.world.item.InterplanarProjectorItem;
@@ -306,36 +307,36 @@ public class CameraItem extends Item {
     }
 
     public @NotNull InteractionResult activateInHand(Player player, ItemStack stack, @NotNull InteractionHand hand) {
-        io.github.mortuusars.exposure.world.entity.CameraOperator.of(player).setActiveExposureCamera(
+        CameraOperator.of(player).setActiveExposureCamera(
                 new CameraInHand(CameraHolder.of(player), getOrCreateId(stack), hand));
         if (player.level().isClientSide()) {
             Minecrft.releaseUseButton(); // Releasing use key to not take a shot immediately, if right click is still held.
         }
-        return activate(player, stack);
+        return activate(player, player, stack);
     }
 
     public @NotNull InteractionResult activateOnStand(Player player, ItemStack stack, CameraStandEntity cameraStand) {
-        io.github.mortuusars.exposure.world.entity.CameraOperator.of(player).setActiveExposureCamera(
-                new CameraOnStand(io.github.mortuusars.exposure.world.entity.CameraOperator.of(player), cameraStand, getOrCreateId(stack)));
+        CameraOperator operator = CameraOperator.of(player);
+        operator.setActiveExposureCamera(new CameraOnStand(operator, cameraStand, getOrCreateId(stack)));
         if (player.level().isClientSide()) {
             Minecrft.releaseUseButton(); // Releasing use key to not take a shot immediately, if right click is still held.
         }
-        return activate(player, stack);
+        return activate(player, cameraStand, stack);
     }
 
-    public @NotNull InteractionResult activate(Entity entity, ItemStack stack) {
+    public @NotNull InteractionResult activate(Entity operator, Entity holder, ItemStack stack) {
         setActive(stack, true);
         setDisassembled(stack, false);
-        Sound.play(entity, getViewfinderOpenSound(), entity.getSoundSource(), 0.35f, 0.9f, 0.2f);
-        entity.gameEvent(GameEvent.EQUIP);
+        Sound.play(holder, getViewfinderOpenSound(), holder.getSoundSource(), 0.35f, 0.9f, 0.2f);
+        operator.gameEvent(GameEvent.EQUIP);
         return InteractionResult.CONSUME;
     }
 
-    public @NotNull InteractionResult deactivate(Entity entity, ItemStack stack) {
+    public @NotNull InteractionResult deactivate(Entity operator, Entity holder, ItemStack stack) {
         setActive(stack, false);
         CameraSettings.SELFIE_MODE.set(stack, false);
-        Sound.play(entity, getViewfinderCloseSound(), entity.getSoundSource(), 0.35f, 0.9f, 0.2f);
-        entity.gameEvent(GameEvent.EQUIP);
+        Sound.play(holder, getViewfinderCloseSound(), holder.getSoundSource(), 0.35f, 0.9f, 0.2f);
+        operator.gameEvent(GameEvent.EQUIP);
         return InteractionResult.CONSUME;
     }
 
@@ -540,6 +541,12 @@ public class CameraItem extends Item {
         if (!(entity instanceof CameraHolder holder)) return;
 
         tick(holder, stack);
+        if (entity instanceof Player player && isActive(stack)) {
+            Camera camera = CameraOperator.of(player).getActiveExposureCamera();
+            if (camera == null || !camera.getId().matches(stack)) {
+                setActive(stack, false);
+            }
+        }
     }
 
     public boolean tick(CameraHolder holder, ItemStack stack) {
@@ -550,7 +557,7 @@ public class CameraItem extends Item {
         boolean timerChanged = getTimer().tick(holder, serverLevel, stack);
 
         if (Config.Server.TIMER_ATTRACTS_MOB_ATTENTION.get()
-                && getTimer().isTicking(holder, stack) || getTimer().getTicksSinceLastRelease(holder, stack) < 10) {
+                && (getTimer().isTicking(holder, stack) || getTimer().getTicksSinceLastRelease(holder, stack) < 10)) {
             grabAttentionOfNearbyMobs(holder, stack);
         }
 

@@ -4,6 +4,7 @@ import io.github.mortuusars.exposure.PlatformHelper;
 
 public class Mods {
     public static final Mod CREATE = new Mod("create");
+    public static final Mod SHOULDER_SURFING = new Mod("shouldersurfing");
 
     public record Mod(String id) {
         public boolean isLoaded() {
