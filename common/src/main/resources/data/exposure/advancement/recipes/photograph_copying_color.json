@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "exposure:copying_color_photograph"
+      "exposure:photograph_copying_color"
     ]
   },
   "sends_telemetry_event": true

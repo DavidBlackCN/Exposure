@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "exposure:developing_black_and_white_film"
+      "exposure:black_and_white_film_developing"
     ]
   },
   "sends_telemetry_event": true

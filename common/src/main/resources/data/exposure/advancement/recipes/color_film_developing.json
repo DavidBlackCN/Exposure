@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "exposure:developing_color_film"
+      "exposure:color_film_developing"
     ]
   },
   "sends_telemetry_event": true

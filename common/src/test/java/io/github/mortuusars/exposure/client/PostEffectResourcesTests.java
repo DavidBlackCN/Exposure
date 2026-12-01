@@ -3,6 +3,7 @@ package io.github.mortuusars.exposure.client;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import io.github.mortuusars.exposure.world.camera.ColorChannel;
 import net.minecraft.client.renderer.PostChainConfig;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,7 @@ class PostEffectResourcesTests {
             "purple_tint", "red_filter", "white_tint", "yellow_tint");
 
     @Test
-    void allPostEffectsUseTheMinecraft262Schema() throws Exception {
+    void allPostEffectsUseTheMinecraft263Schema() throws Exception {
         ClassLoader loader = getClass().getClassLoader();
         for (String effect : EFFECTS) {
             String path = "assets/exposure/post_effect/" + effect + ".json";
@@ -31,6 +32,15 @@ class PostEffectResourcesTests {
                 PostChainConfig.CODEC.parse(JsonOps.INSTANCE, json)
                         .getOrThrow(error -> new IllegalArgumentException(path + ": " + error));
             }
+        }
+    }
+
+    @Test
+    void eachCaptureChannelUsesAPackagedPostEffect() {
+        for (ColorChannel channel : ColorChannel.values()) {
+            var id = channel.getShader();
+            String resource = "assets/" + id.getNamespace() + "/post_effect/" + id.getPath() + ".json";
+            assertNotNull(getClass().getClassLoader().getResource(resource), resource);
         }
     }
 

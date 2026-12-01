@@ -52,6 +52,10 @@ dependencies {
     compileOnlyApi("mezz.jei:jei-${minecraft_version}-fabric-api:${jei_version}")
     runtimeOnly("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}")
 
+    testImplementation(platform("org.junit:junit-bom:${jupiterVersion}"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
     // Fabric must run against Architectury's transformed common classes so that
     // @ExpectPlatform calls resolve to their Fabric implementations in dev too.
     common(project(path: ':common', configuration: 'transformProductionFabric')) { transitive false }
@@ -61,6 +65,11 @@ dependencies {
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
+}
+
+tasks.named("test", Test) {
+    useJUnitPlatform()
+    systemProperty "exposure.test.resources", sourceSets.main.output.resourcesDir.absolutePath
 }
 
 jar {

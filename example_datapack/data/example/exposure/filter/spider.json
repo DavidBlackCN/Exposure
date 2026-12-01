@@ -4,5 +4,5 @@
   },
   "attachment_texture": "example:textures/gui/filter/spider_eye.png",
   "attachment_tint": "FFBBAA",
-  "shader": "minecraft:shaders/post/spider.json"
+  "shader": "minecraft:spider"
 }
