@@ -1,0 +1,1 @@
+- 🔧 build(fabric): 固定 26.3 的 Gradle、Loom 和 Architectury 工具链，使用 Fabric 版 Jade 和 Real Camera API 编译。
