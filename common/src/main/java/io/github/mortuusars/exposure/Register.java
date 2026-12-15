@@ -1,11 +1,10 @@
 package io.github.mortuusars.exposure;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.serialization.MapCodec;
 import dev.architectury.injectables.annotations.ExpectPlatform;
-import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.advancements.predicates.entity.EntitySubPredicate;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.advancements.triggers.CriterionTrigger;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.predicates.DataComponentPredicate;
@@ -124,8 +123,7 @@ public class Register {
     }
 
     @ExpectPlatform
-    public static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>>
-    Supplier<ArgumentTypeInfo<A, T>> commandArgumentType(String id, Class<A> infoClass, I argumentTypeInfo) {
+    public static <A extends SerializableArgument<?>> SerializableArgument.Type<A> commandArgumentType(String id, SerializableArgument.Type<A> type) {
         throw new AssertionError();
     }
 

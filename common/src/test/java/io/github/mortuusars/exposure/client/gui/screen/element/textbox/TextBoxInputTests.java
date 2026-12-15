@@ -65,8 +65,35 @@ class TextBoxInputTests {
         spread.mouseReleased(mouse(23, InputConstants.MOUSE_BUTTON_LEFT));
         assertTrue(spread.charTyped(new CharacterEvent('新')));
         assertEquals("新CD", left.getText());
-        assertTrue(spread.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0)));
+        assertTrue(spread.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0, false)));
         assertEquals("CD", left.getText());
+    }
+
+    @Test
+    void cursorAndBackspaceKeepSupplementaryCharactersIntact() {
+        Note note = new Note(10, "A\uD83D\uDCF7B");
+        note.setFocused(true);
+        note.setCursorToEnd();
+        assertTrue(note.keyPressed(new KeyEvent(InputConstants.KEY_LEFT, 0, 0, false)));
+        assertTrue(note.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0, true)));
+        assertEquals("AB", note.getText());
+        assertTrue(note.charTyped(new CharacterEvent('X')));
+        assertEquals("AXB", note.getText());
+    }
+
+    @Test
+    void rejectedInputPreservesPositionAndChangingPagesRefreshesTheEditor() {
+        Note note = new Note(10, "AB");
+        note.setFocused(true);
+        note.setCursorToEnd();
+        note.textValidator = text -> text.length() <= 2;
+        assertTrue(note.charTyped(new CharacterEvent('X')));
+        assertEquals("AB", note.getText());
+        assertTrue(note.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, 0, 0, false)));
+        assertEquals("A", note.getText());
+        note.setText("C");
+        assertTrue(note.charTyped(new CharacterEvent('D')));
+        assertEquals("CD", note.getText());
     }
 
     private static AbstractContainerEventHandler spread(Note... notes) {
@@ -92,6 +119,12 @@ class TextBoxInputTests {
 
         private Note(int x, AtomicReference<String> value) {
             super(new MonospaceFont(), x, 10, 114, 27, value::get, value::set);
+        }
+
+        // There is no Minecraft instance tracking the last input device in a unit test.
+        @Override
+        public boolean isMouseOver(double x, double y) {
+            return isActive() && areCoordinatesInRectangle(x, y);
         }
 
         @Override

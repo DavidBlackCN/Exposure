@@ -44,8 +44,7 @@ import io.github.mortuusars.exposure.world.item.crafting.recipe.serializer.Compo
 import io.github.mortuusars.exposure.world.item.util.ItemAndStack;
 import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.advancements.triggers.PlayerTrigger;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -64,7 +63,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -119,7 +118,7 @@ public class Exposure {
                 key -> new LightroomBlock(BlockBehaviour.Properties.of().setId(key)
                         .mapColor(MapColor.COLOR_BROWN)
                         .strength(2.5f)
-                        .sound(SoundType.WOOD)));
+                        .sound(BlockSoundSets.WOOD)));
 
         public static final Supplier<FlashBlock> FLASH = Register.block("flash",
                 key -> new FlashBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.AIR).setId(key)
@@ -618,16 +617,16 @@ public class Exposure {
     }
 
     public static class ArgumentTypes {
-        public static final Supplier<ArgumentTypeInfo<SizeMultiplierArgument, SingletonArgumentInfo<SizeMultiplierArgument>.Template>> EXPOSURE_SIZE =
-                Register.commandArgumentType("exposure_size", SizeMultiplierArgument.class, SingletonArgumentInfo.contextFree(SizeMultiplierArgument::new));
-        public static final Supplier<ArgumentTypeInfo<ExposureLookArgument, SingletonArgumentInfo<ExposureLookArgument>.Template>> EXPOSURE_LOOK =
-                Register.commandArgumentType("exposure_look", ExposureLookArgument.class, SingletonArgumentInfo.contextFree(ExposureLookArgument::new));
-        public static final Supplier<ArgumentTypeInfo<ShaderLocationArgument, SingletonArgumentInfo<ShaderLocationArgument>.Template>> SHADER_LOCATION =
-                Register.commandArgumentType("shader_location", ShaderLocationArgument.class, SingletonArgumentInfo.contextFree(ShaderLocationArgument::new));
-        public static final Supplier<ArgumentTypeInfo<TextureLocationArgument, SingletonArgumentInfo<TextureLocationArgument>.Template>> TEXTURE_LOCATION =
-                Register.commandArgumentType("texture_location", TextureLocationArgument.class, SingletonArgumentInfo.contextFree(TextureLocationArgument::new));
-        public static final Supplier<ArgumentTypeInfo<ColorPaletteArgument, SingletonArgumentInfo<ColorPaletteArgument>.Template>> COLOR_PALETTE_LOCATION =
-                Register.commandArgumentType("color_palette_location", ColorPaletteArgument.class, SingletonArgumentInfo.contextFree(ColorPaletteArgument::new));
+        public static final SerializableArgument.Type<SizeMultiplierArgument> EXPOSURE_SIZE =
+                Register.commandArgumentType("exposure_size", SizeMultiplierArgument.TYPE);
+        public static final SerializableArgument.Type<ExposureLookArgument> EXPOSURE_LOOK =
+                Register.commandArgumentType("exposure_look", ExposureLookArgument.TYPE);
+        public static final SerializableArgument.Type<ShaderLocationArgument> SHADER_LOCATION =
+                Register.commandArgumentType("shader_location", ShaderLocationArgument.TYPE);
+        public static final SerializableArgument.Type<TextureLocationArgument> TEXTURE_LOCATION =
+                Register.commandArgumentType("texture_location", TextureLocationArgument.TYPE);
+        public static final SerializableArgument.Type<ColorPaletteArgument> COLOR_PALETTE_LOCATION =
+                Register.commandArgumentType("color_palette_location", ColorPaletteArgument.TYPE);
 
         public static void init() {
         }

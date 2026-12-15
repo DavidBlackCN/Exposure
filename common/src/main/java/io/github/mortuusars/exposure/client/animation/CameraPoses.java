@@ -101,7 +101,7 @@ public class CameraPoses {
         float yawToStandDegrees = (float) Mth.wrapDegrees(Math.toDegrees(Math.atan2(direction.x, direction.z)) + 180);
         float bodyRotDegrees = entity.yBodyRot;
         float yawDegrees = Mth.wrapDegrees(bodyRotDegrees + yawToStandDegrees);
-        yawDegrees = Mth.clamp(yawDegrees, -60, 60); // Limit head turning. Player is not owl.
+        yawDegrees = Math.clamp(yawDegrees, -60, 60); // Limit head turning. Player is not owl.
         float yaw = (float) Math.toRadians(yawDegrees);
         model.head.yRot = -yaw;
 

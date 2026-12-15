@@ -5,7 +5,7 @@ import io.github.mortuusars.exposure.client.image.renderable.RenderableImage;
 import io.github.mortuusars.exposure.client.image.renderable.RenderableImageIdentifier;
 import io.github.mortuusars.exposure.util.color.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 
 import java.util.HashMap;
@@ -48,7 +48,7 @@ public class ImageRenderer implements AutoCloseable {
         float v = coords.minV() * textureHeight;
         int sampledWidth = Math.round((coords.maxU() - coords.minU()) * textureWidth);
         int sampledHeight = Math.round((coords.maxV() - coords.minV()) * textureHeight);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, instance.prepareTexture(), x, y, u, v, width, height,
+        graphics.blit(GuiPipeline.TEXTURED, instance.prepareTexture(), x, y, u, v, width, height,
                 sampledWidth, sampledHeight, textureWidth, textureHeight, color.getARGB());
     }
 

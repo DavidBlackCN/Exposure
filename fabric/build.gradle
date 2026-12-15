@@ -62,17 +62,14 @@ dependencies {
     compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${rei_version}")
     // REI exposes these types in its API and supplies the runtime dependencies.
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1")
-    compileOnly("dev.architectury:architectury-fabric:22.0.3")
+    compileOnly("dev.architectury:architectury-fabric:23.1.2")
 
     def viewer = providers.gradleProperty("recipe_viewer").get()
-    if (!(viewer in ["none", "jei", "rei", "both"])) {
-        throw new GradleException("recipe_viewer must be none, jei, rei, or both")
+    if (!(viewer in ["none", "jei"])) {
+        throw new GradleException("recipe_viewer must be none or jei. REI does not yet support Minecraft 26.4.")
     }
-    if (viewer in ["jei", "both"]) {
+    if (viewer == "jei") {
         runtimeOnly("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}")
-    }
-    if (viewer in ["rei", "both"]) {
-        runtimeOnly("me.shedaniel:RoughlyEnoughItems-fabric:${rei_version}")
     }
 
     testImplementation(platform("org.junit:junit-bom:${jupiterVersion}"))

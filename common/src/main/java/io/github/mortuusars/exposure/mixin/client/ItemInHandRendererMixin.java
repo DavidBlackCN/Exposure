@@ -25,13 +25,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public abstract class ItemInHandRendererMixin {
     @Shadow
-    protected abstract void renderPlayerArm(PoseStack poseStack, SubmitNodeCollector buffer, int packedLight,
-                                            float equippedProgress, float swingProgress, HumanoidArm arm,
+    protected abstract void submitPlayerArm(PoseStack poseStack, SubmitNodeCollector buffer, int packedLight,
+                                            float equippedProgress, float swingProgress, InteractionHand hand, HumanoidArm arm,
                                             PlayerRenderState playerState);
     @Shadow
     protected abstract float calculateMapTilt(float pPitch);
     @Shadow
-    protected abstract void renderMapHand(PoseStack poseStack, SubmitNodeCollector buffer, int packedLight,
+    protected abstract void submitMapHand(PoseStack poseStack, SubmitNodeCollector buffer, int packedLight,
                                           HumanoidArm arm, PlayerRenderState playerState);
 
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;isEmpty()Z", ordinal = 0),
@@ -50,7 +50,7 @@ public abstract class ItemInHandRendererMixin {
             if (isMainHand && state.offHandItem.isEmpty()) {
                 exposure$renderTwoHandedPhotograph(playerState, state, poseStack, buffer, combinedLight, pitch, equipProgress, swingProgress);
             } else {
-                exposure$renderOneHandedPhotograph(playerState, poseStack, buffer, combinedLight, equipProgress, arm, swingProgress, stack);
+                exposure$renderOneHandedPhotograph(playerState, poseStack, buffer, combinedLight, equipProgress, hand, arm, swingProgress, stack);
             }
 
             poseStack.popPose();
@@ -60,13 +60,13 @@ public abstract class ItemInHandRendererMixin {
     }
 
     @Unique
-    private void exposure$renderOneHandedPhotograph(PlayerRenderState playerState, PoseStack poseStack, SubmitNodeCollector buffer, int packedLight, float pEquippedProgress, HumanoidArm pHand, float pSwingProgress, ItemStack stack) {
+    private void exposure$renderOneHandedPhotograph(PlayerRenderState playerState, PoseStack poseStack, SubmitNodeCollector buffer, int packedLight, float pEquippedProgress, InteractionHand hand, HumanoidArm pHand, float pSwingProgress, ItemStack stack) {
         float f = pHand == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         poseStack.translate(f * 0.125F, -0.125D, 0.0D);
         if (!playerState.avatarRenderState.isInvisible) {
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.ZP, f * 10.0F);
-            this.renderPlayerArm(poseStack, buffer, packedLight, pEquippedProgress, pSwingProgress, pHand, playerState);
+            this.submitPlayerArm(poseStack, buffer, packedLight, pEquippedProgress, pSwingProgress, hand, pHand, playerState);
             poseStack.popPose();
         }
 
@@ -106,8 +106,8 @@ public abstract class ItemInHandRendererMixin {
         if (!playerState.avatarRenderState.isInvisible) {
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, 90.0F);
-            this.renderMapHand(poseStack, buffer, packedLight, HumanoidArm.RIGHT, playerState);
-            this.renderMapHand(poseStack, buffer, packedLight, HumanoidArm.LEFT, playerState);
+            this.submitMapHand(poseStack, buffer, packedLight, HumanoidArm.RIGHT, playerState);
+            this.submitMapHand(poseStack, buffer, packedLight, HumanoidArm.LEFT, playerState);
             poseStack.popPose();
         }
 

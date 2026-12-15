@@ -1,18 +1,16 @@
 package io.github.mortuusars.exposure.fabric;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.serialization.MapCodec;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.Register;
 import io.netty.buffer.Unpooled;
-import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
-import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.advancements.predicates.entity.EntitySubPredicate;
-import net.minecraft.core.component.predicates.DataComponentPredicate;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.advancements.triggers.CriterionTrigger;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -136,10 +134,8 @@ public class RegisterImpl {
         return () -> obj;
     }
 
-    public static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>>
-    Supplier<ArgumentTypeInfo<A, T>> commandArgumentType(String id, Class<A> infoClass, I argumentTypeInfo) {
-        ArgumentTypeRegistry.registerArgumentType(Exposure.resource(id), infoClass, argumentTypeInfo);
-        return () -> argumentTypeInfo;
+    public static <A extends SerializableArgument<?>> SerializableArgument.Type<A> commandArgumentType(String id, SerializableArgument.Type<A> type) {
+        return Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Exposure.resource(id), type);
     }
 
     public static <T> DataComponentType<T> dataComponentType(String name, Consumer<DataComponentType.Builder<T>> builderConsumer) {

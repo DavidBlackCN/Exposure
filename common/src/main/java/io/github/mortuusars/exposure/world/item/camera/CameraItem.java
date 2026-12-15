@@ -1020,8 +1020,8 @@ public class CameraItem extends Item {
             if (filter.isEmpty()) return shutterOpen ? 0xFF333333 : -1;
             if (filter.getForReading().getItem() instanceof BlockItem item && item.getBlock() instanceof StainedGlassPaneBlock pane) {
                 return shutterOpen
-                        ? Color.argb(pane.getColor().getTextureDiffuseColor()).multiply(0.2f).withAlpha(255).getARGB()
-                        : pane.getColor().getTextureDiffuseColor();
+                        ? Color.argb(pane.getColor()).multiply(0.2f).withAlpha(255).getARGB()
+                        : pane.getColor();
             }
             if (filter.getForReading().is(Exposure.Items.INTERPLANAR_PROJECTOR.get()))
                 return shutterOpen ? 0xFF051A0F : 0xFF50B27E;

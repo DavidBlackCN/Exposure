@@ -95,8 +95,8 @@ public class ViewfinderSelfie {
     public void rotateCamera(double xRotDelta, double yRotDelta, boolean precise) {
         double maxX = getMaxRotationXDegrees();
         double maxY = getMaxRotationYDegrees();
-        this.rawXRot = Mth.clamp(this.rawXRot + xRotDelta * 0.15, -maxX, maxX);
-        this.rawYRot = Mth.clamp(this.rawYRot + yRotDelta * 0.15, -maxY, maxY);
+        this.rawXRot = Math.clamp(this.rawXRot + xRotDelta * 0.15, -maxX, maxX);
+        this.rawYRot = Math.clamp(this.rawYRot + yRotDelta * 0.15, -maxY, maxY);
 
         double stepX = getRotationXStepDegrees() * (precise ? 0.25 : 1);
         double stepY = getRotationYStepDegrees() * (precise ? 0.25 : 1);

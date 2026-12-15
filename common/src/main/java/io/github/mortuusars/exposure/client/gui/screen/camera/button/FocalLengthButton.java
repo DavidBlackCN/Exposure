@@ -23,8 +23,8 @@ public class FocalLengthButton extends ImageButton {
     }
 
     @Override
-    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+        super.extractContents(guiGraphics);
 
         int focalLength = (int)Math.round(Fov.fovToFocalLength(getCurrentFov()));
 

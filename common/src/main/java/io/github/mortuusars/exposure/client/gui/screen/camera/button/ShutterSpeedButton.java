@@ -1,5 +1,6 @@
 package io.github.mortuusars.exposure.client.gui.screen.camera.button;
 
+import net.minecraft.core.Holder;
 import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.client.gui.component.CycleButton;
 import io.github.mortuusars.exposure.world.camera.component.ShutterSpeed;
@@ -36,14 +37,14 @@ public class ShutterSpeedButton extends CycleButton<ShutterSpeed> {
     @Override
     public void playDownSound(SoundManager handler) {
         if (clickSound != null) {
-            handler.play(SimpleSoundInstance.forUI(clickSound,
+            handler.play(SimpleSoundInstance.forUI(Holder.direct(clickSound),
                     ThreadLocalRandom.current().nextFloat() * 0.05f + 0.9f + currentIndex * 0.01f, 0.7f));
         }
     }
 
     @Override
-    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+        super.extractContents(guiGraphics);
 
         ShutterSpeed shutterSpeed = getCurrentValue();
         String text = shutterSpeed.getNotation().replace("1/", "");

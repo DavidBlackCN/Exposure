@@ -13,6 +13,7 @@ import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 
 import java.util.ArrayList;
@@ -22,10 +23,10 @@ import java.util.List;
 public class ShaderCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("shader")
-                .requires((stack) -> stack.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("apply")
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("shader_location", new ShaderLocationArgument())
+                                .then(Commands.argument("shader_location", new ShaderLocationArgument().toBrigadier())
                                         .executes(ShaderCommand::applyShader))))
                 .then(Commands.literal("remove")
                         .then(Commands.argument("targets", EntityArgument.players())

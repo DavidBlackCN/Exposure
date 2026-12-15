@@ -78,7 +78,7 @@ public class ExposureRetrieveTask extends Task<Result<List<Image>>> {
             }
 
             if (identifier.isTexture()) {
-                images[i] = new ResourceImage(identifier.texture());
+                images[i] = ResourceImage.load(identifier.texture());
             }
         }
 

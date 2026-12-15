@@ -14,21 +14,24 @@ import io.github.mortuusars.exposure.client.input.KeyBindings;
 import io.github.mortuusars.exposure.client.util.Minecrft;
 import io.github.mortuusars.exposure.network.Packets;
 import io.github.mortuusars.exposure.network.packet.serverbound.AlbumSyncNoteC2SP;
-import io.github.mortuusars.exposure.world.item.PhotographItem;
-import io.github.mortuusars.exposure.world.item.component.album.AlbumPage;
-import io.github.mortuusars.exposure.world.inventory.AlbumMenu;
-import io.github.mortuusars.exposure.world.inventory.slot.AlbumPlayerInventorySlot;
 import io.github.mortuusars.exposure.util.PagingDirection;
 import io.github.mortuusars.exposure.util.Side;
+import io.github.mortuusars.exposure.world.inventory.AlbumMenu;
+import io.github.mortuusars.exposure.world.inventory.slot.AlbumPlayerInventorySlot;
+import io.github.mortuusars.exposure.world.item.PhotographItem;
+import io.github.mortuusars.exposure.world.item.component.album.AlbumPage;
 import io.github.mortuusars.exposure.world.sound.SoundEffect;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -47,7 +50,7 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
             Exposure.resource("album/sign"), Exposure.resource("album/sign_disabled"), Exposure.resource("album/sign_highlighted"));
 
     protected final Pager pager = new Pager()
-            .setChangeSound(new SoundEffect(() -> SoundEvents.BOOK_PAGE_TURN))
+            .setChangeSound(new SoundEffect(() -> SoundEvents.BOOK_PAGE_TURN.value()))
             .onPageChanged((oldPage, newPage) -> clickButton(PagingDirection.fromChange(oldPage, newPage).ordinal()));
 
     protected final KeyBindings keyBindings = KeyBindings.of(
@@ -143,15 +146,14 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
                 .primaryAction(widget -> {
                     if (!widget.inspectPhotograph() && widget.getPhotograph().isEmpty() && widget.isEditable()) {
                         clickButton(side == Side.LEFT ? AlbumMenu.LEFT_PAGE_PHOTO_BUTTON : AlbumMenu.RIGHT_PAGE_PHOTO_BUTTON);
-                        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(
-                                SoundEvents.UI_BUTTON_CLICK, 1f));
+                        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                     }
                 })
                 .secondaryAction(widget -> {
                     if (widget.isEditable() && !widget.getPhotograph().isEmpty()) {
                         clickButton(side == Side.LEFT ? AlbumMenu.LEFT_PAGE_PHOTO_BUTTON : AlbumMenu.RIGHT_PAGE_PHOTO_BUTTON);
                         Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(
-                                Exposure.SoundEvents.PHOTOGRAPH_PLACE.get(), 0.7f, 1.1f));
+                                Holder.direct(Exposure.SoundEvents.PHOTOGRAPH_PLACE.get()), 0.7f, 1.1f));
                     }
                 });
 
@@ -194,17 +196,18 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
     // RENDER
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         updateWidgetVisibility();
 
         inventoryLabelY = isInAddingMode() ? getMenu().getPlayerInventorySlots().getFirst().y - 12 : -999;
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
+        extractTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
 
         for (Page page : pages) {
             AbstractWidget noteWidget = page.getNoteWidget();
             if (noteWidget instanceof TextBlock textBlock) {
-                textBlock.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                textBlock.extractRenderState(guiGraphics);
             }
         }
 
@@ -220,43 +223,40 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
 
     private void updateWidgetVisibility() {
         // Note should be hidden when adding photograph because it's drawn over the slots. Blit offset does not help.
-        forEachPage(page -> page.getNoteWidget().visible = !isInAddingMode());
+        forEachPage(page -> page.getNoteWidget().setVisible(!isInAddingMode()));
 
         for (Page page : pages) {
-            page.photographWidget.visible = !getMenu().getPhotograph(page.side).isEmpty()
-                    || (!isInAddingMode() && getMenu().isAlbumEditable());
+            page.photographWidget.setVisible(!getMenu().getPhotograph(page.side).isEmpty()
+                    || (!isInAddingMode() && getMenu().isAlbumEditable()));
         }
 
         if (enterSignModeButton != null) {
-            enterSignModeButton.visible = getMenu().canSignAlbum();
+            enterSignModeButton.setVisible(getMenu().canSignAlbum());
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         extractTransparentBackground(guiGraphics);
         renderBg(guiGraphics, partialTick, mouseX, mouseY);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(0, 0);
-        super.extractLabels(guiGraphics, mouseX, mouseY);
+        super.extractLabels(guiGraphics);
 
         guiGraphics.pose().popMatrix();
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        if (isInAddingMode() && hoveredSlot != null && !hoveredSlot.getItem()
-                .isEmpty() && !(hoveredSlot.getItem().getItem() instanceof PhotographItem)) {
-            return; // Do not render tooltips for greyed-out items
-        }
-
+    private void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (!isInAddingMode()) {
             for (Page page : pages) {
-                if (page.photographWidget.isHoveredOrFocused()) {
+                if (page.photographWidget.isHighlighted()) {
                     page.photographWidget.renderTooltip(guiGraphics, x, y);
                     return;
                 }
@@ -278,26 +278,33 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
                 }
             }
         }
-
-        super.extractTooltip(guiGraphics, x, y);
     }
 
     @Override
-    public @NotNull List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> tooltipLines = super.getTooltipFromContainerItem(stack);
-        if (isInAddingMode() && hoveredSlot != null && hoveredSlot.getItem() == stack
-                && stack.getItem() instanceof PhotographItem) {
-            tooltipLines.add(Component.empty());
-            tooltipLines.add(Component.translatable("gui.exposure.album.left_click_to_add"));
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltips = this::getAlbumTooltip;
+        setSlotWidgets(menu.slots.stream()
+                .map(slot -> new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltips))
+                .toList());
+    }
+
+    private Tooltip getAlbumTooltip(Slot slot, ItemStack stack) {
+        if (isInAddingMode() && !(stack.getItem() instanceof PhotographItem)) {
+            return null;
         }
-        return tooltipLines;
+        List<Component> lines = Screen.getTooltipFromItem(minecraft, stack);
+        if (isInAddingMode()) {
+            lines.add(Component.empty());
+            lines.add(Component.translatable("gui.exposure.album.left_click_to_add"));
+        }
+        return Tooltip.createForItem(lines, stack);
     }
 
     protected void renderBg(GuiGraphicsExtractor guiGraphics, float partialTick, int mouseX, int mouseY) {
         io.github.mortuusars.exposure.client.util.GuiUtil.blit(guiGraphics, AlbumGUI.TEXTURE, leftPos, topPos, 0, 0, 0,
                 imageWidth, imageHeight, 512, 512);
 
-        if (enterSignModeButton != null && enterSignModeButton.visible) {
+        if (enterSignModeButton != null && enterSignModeButton.isVisible()) {
             io.github.mortuusars.exposure.client.util.GuiUtil.blit(guiGraphics, AlbumGUI.TEXTURE, leftPos - 27, topPos + 14, 447, 0,
                     27, 28, 512, 512);
         }
@@ -314,7 +321,7 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
             @Nullable Side pageBeingAddedTo = getMenu().getSideBeingAddedTo();
             for (Page page : pages) {
                 if (page.side == pageBeingAddedTo) {
-                    guiGraphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PhotographSlotWidget.EMPTY_SPRITES.enabledFocused(),
+                    guiGraphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, PhotographSlotWidget.EMPTY_SPRITES.enabledFocused(),
                             page.photoArea.getX(), page.photoArea.getY(), page.photoArea.getWidth(), page.photoArea.getHeight());
                 }
             }
@@ -344,7 +351,7 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
         int button = event.button();
         if (isInAddingMode()) {
             if (!isHoveringOverInventory(mouseX, mouseY)
-                    && (!hasClickedOutside(mouseX, mouseY, leftPos, topPos) || getMenu().getCarried().isEmpty())) {
+                    && (!hasClickedOutside(mouseX, mouseY) || getMenu().getCarried().isEmpty())) {
                 clickButton(AlbumMenu.CANCEL_ADDING_PHOTO_BUTTON);
                 return true;
             }
@@ -388,9 +395,6 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
 
     @Override
     public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int button = event.button();
         if (isQuickCrafting && !getMenu().getCarried().isEmpty() && getMenu().getCarried().getCount() == 1) {
             isQuickCrafting = false; // Fixes weird issue with carried item not placing when dragging slightly
         }
@@ -457,13 +461,13 @@ public class AlbumScreen extends AbstractContainerScreen<AlbumMenu> {
 
     protected boolean isHoveringOverSignElement(double mouseX, double mouseY) {
         return enterSignModeButton != null
-                && enterSignModeButton.visible
+                && enterSignModeButton.isVisible()
                 && isHovering(leftPos - 27, topPos + 14, 27, 28, mouseX, mouseY);
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
-        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop)
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
+        return super.hasClickedOutside(mouseX, mouseY)
                 && !isHoveringOverInventory(mouseX, mouseY)
                 && !isHoveringOverSignElement(mouseX, mouseY);
     }

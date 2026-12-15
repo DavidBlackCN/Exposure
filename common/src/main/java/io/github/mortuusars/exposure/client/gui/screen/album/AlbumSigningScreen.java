@@ -92,14 +92,14 @@ public class AlbumSigningScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         updateButtons();
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         renderLabels(guiGraphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         extractTransparentBackground(guiGraphics);
         io.github.mortuusars.exposure.client.util.GuiUtil.blit(guiGraphics, AlbumGUI.TEXTURE, leftPos, topPos, 0, 298,
                 0, imageWidth, imageHeight, 512, 512);

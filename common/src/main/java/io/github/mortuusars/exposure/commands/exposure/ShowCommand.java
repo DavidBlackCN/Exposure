@@ -1,20 +1,20 @@
 package io.github.mortuusars.exposure.commands.exposure;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.mortuusars.exposure.ExposureServer;
 import io.github.mortuusars.exposure.commands.argument.TextureLocationArgument;
 import io.github.mortuusars.exposure.commands.suggestion.ExposureIdSuggestionProvider;
-import io.github.mortuusars.exposure.world.level.storage.ExposureIdentifier;
-import io.github.mortuusars.exposure.world.level.storage.RequestedPalettedExposure;
-import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.network.Packets;
 import io.github.mortuusars.exposure.network.packet.clientbound.ExposureDataResponseS2CP;
 import io.github.mortuusars.exposure.network.packet.clientbound.ShowExposureCommandS2CP;
+import io.github.mortuusars.exposure.world.camera.frame.Frame;
+import io.github.mortuusars.exposure.world.level.storage.ExposureIdentifier;
+import io.github.mortuusars.exposure.world.level.storage.RequestedPalettedExposure;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,15 +34,15 @@ public class ShowCommand {
                         .then(Commands.literal("negative")
                                 .executes(context -> latest(context.getSource(), context.getSource().getPlayerOrException(), true))))
                 .then(Commands.literal("id")
-                        .then(Commands.argument("id", StringArgumentType.string())
-                                .suggests(new ExposureIdSuggestionProvider())
+                        .then(Commands.argument("id", StringArgument.string())
+                                .suggests(new ExposureIdSuggestionProvider().toBrigadier())
                                 .executes(context -> exposureId(context.getSource(),
-                                        StringArgumentType.getString(context, "id"), false))
+                                        StringArgument.getString(context, "id"), false))
                                 .then(Commands.literal("negative")
                                         .executes(context -> exposureId(context.getSource(),
-                                                StringArgumentType.getString(context, "id"), true)))))
+                                                StringArgument.getString(context, "id"), true)))))
                 .then(Commands.literal("texture")
-                        .then(Commands.argument("path", new TextureLocationArgument())
+                        .then(Commands.argument("path", new TextureLocationArgument().toBrigadier())
                                 .executes(context -> texture(context.getSource(),
                                         IdentifierArgument.getId(context, "path"), false))
                                 .then(Commands.literal("negative")

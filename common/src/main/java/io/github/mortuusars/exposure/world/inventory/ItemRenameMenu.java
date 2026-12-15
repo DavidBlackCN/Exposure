@@ -38,7 +38,7 @@ public class ItemRenameMenu extends AbstractContainerMenu {
         this.itemName = itemStack.getHoverName().getString();
 
         SimpleContainer container = new SimpleContainer(itemStack);
-        addSlot(new Slot(container, 0, 4, 16) {
+        addSlot(new Slot(container, 0, 4, 16, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) { return false; }
             @Override

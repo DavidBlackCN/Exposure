@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -53,7 +53,7 @@ public class Slider extends AbstractWidget {
                   double defaultValue, double min, double max, int displayedPrecision, String name, Consumer<Double> onChanged) {
         super(x, y, width, height, message);
         this.position = (defaultValue - min) / (max - min);
-        this.defaultValue = Mth.clamp(defaultValue, min, max);
+        this.defaultValue = Math.clamp(defaultValue, min, max);
         this.min = min;
         this.max = max;
         String zeros = "#".repeat(displayedPrecision);
@@ -88,7 +88,7 @@ public class Slider extends AbstractWidget {
 
     public void setPosition(double position) {
         double d = this.position;
-        this.position = Mth.clamp(position, 0.0, 1.0);
+        this.position = Math.clamp(position, 0.0, 1.0);
         if (d != this.position) {
             this.applyValue();
         }
@@ -191,16 +191,16 @@ public class Slider extends AbstractWidget {
     // -- Render
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         Minecraft minecraft = Minecraft.getInstance();
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getSprite(), getX(), getY(), getWidth(), getHeight(), alpha);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getSprite(), getX(), getY(), getWidth(), getHeight(), alpha);
 
         if (active && horizontalGradient != null) {
             fillHorizontalGradient(guiGraphics, getX() + 1, getY() + 1, getX() + getWidth() - 1,
                     getY() + getHeight() - 1, horizontalGradient.getFirst(), horizontalGradient.getSecond());
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getHandleSprite(),
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, getHandleSprite(),
                 getX() + (int)(position * (double)(width - HANDLE_WIDTH)), getY(), HANDLE_WIDTH, getHeight(), alpha);
         int textColor = (active ? 0xFFFFFF : 0xA0A0A0) | Mth.ceil(alpha * 255.0F) << 24;
         guiGraphics.centeredText(minecraft.font, getMessage(), getX() + getWidth() / 2,

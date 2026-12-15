@@ -22,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -267,7 +266,7 @@ public class PhotographFrameEntity extends HangingEntity {
     }
 
     public void setSize(int size) {
-        getEntityData().set(DATA_SIZE, Mth.clamp(size, 0, 2));
+        getEntityData().set(DATA_SIZE, Math.clamp(size, 0, 2));
         this.size = size;
         recalculateBoundingBox();
     }

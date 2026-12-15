@@ -5,15 +5,16 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.client.animation.Animation;
 import io.github.mortuusars.exposure.client.animation.EasingFunction;
+import io.github.mortuusars.exposure.client.gui.screen.camera.CameraAttachmentsScreen;
 import io.github.mortuusars.exposure.client.util.Minecrft;
-import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -68,7 +69,7 @@ public class ItemListScreen extends Screen {
 
             for (int column = 0; column < stacks.size(); column++) {
                 int slotIndex = row * 9 + column;
-                slots.add(new Slot(container, slotIndex, rowX + rowXToCenterOffset + (column * 18), rowY) {
+                slots.add(new Slot(container, slotIndex, rowX + rowXToCenterOffset + (column * 18), rowY, Slot.Section.CONTAINER) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
@@ -84,7 +85,7 @@ public class ItemListScreen extends Screen {
             rowY += 18;
         }
 
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 1f));
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get())));
     }
 
     @Override
@@ -101,7 +102,10 @@ public class ItemListScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
         int left = leftPos;
         int top = topPos;
 
@@ -114,7 +118,7 @@ public class ItemListScreen extends Screen {
         guiGraphics.pose().translate(-(width / 2f), -(height / 2f));
 
         renderBg(guiGraphics, mouseX, mouseY, partialTick);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         {
             guiGraphics.pose().pushMatrix();
             guiGraphics.pose().translate(left, top);
@@ -141,7 +145,7 @@ public class ItemListScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
 
     }
 
@@ -182,8 +186,8 @@ public class ItemListScreen extends Screen {
         if (hoveredSlot != null && hoveredSlot.hasItem()) {
             ItemStack itemStack = hoveredSlot.getItem();
 
-            List<Component> tooltipLines = parent instanceof AbstractContainerScreen<?> abstractContainerScreen
-                    ? abstractContainerScreen.getTooltipFromContainerItem(itemStack)
+            List<Component> tooltipLines = parent instanceof CameraAttachmentsScreen cameraScreen
+                    ? cameraScreen.getTooltipFromContainerItem(itemStack)
                     : Screen.getTooltipFromItem(Minecrft.get(), itemStack);
 
             guiGraphics.setTooltipForNextFrame(font, tooltipLines, itemStack.getTooltipImage(), x, y);

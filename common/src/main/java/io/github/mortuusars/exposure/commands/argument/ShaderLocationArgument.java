@@ -1,32 +1,31 @@
 package io.github.mortuusars.exposure.commands.argument;
 
+import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Stream;
 
-public class ShaderLocationArgument extends IdentifierArgument {
+public class ShaderLocationArgument implements SerializableArgument.ContextFree<Identifier> {
+    public static final Type<ShaderLocationArgument> TYPE = SerializableArgument.singletonType(new ShaderLocationArgument());
+
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggestResource(getShaderLocations(), builder);
+    public Type<ShaderLocationArgument> type() {
+        return TYPE;
     }
 
-    private static Stream<Identifier> getShaderLocations() {
-        return Minecraft.getInstance().getResourceManager()
-                .listResources("shaders", ShaderLocationArgument::filterLocations)
-                .keySet()
-                .stream();
+    @Override
+    public Identifier parse(StringReader reader) throws CommandSyntaxException {
+        return Identifier.read(reader);
     }
 
-    private static boolean filterLocations(Identifier resourceLocation) {
-        return resourceLocation.getPath().endsWith(".json")
-                && !resourceLocation.getPath().contains("shaders/program")
-                && !resourceLocation.getPath().contains("shaders/core");
+    @Override
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+        return SuggestionContext.suggestResource(context.getSource().availablePostEffects(), builder);
     }
 }

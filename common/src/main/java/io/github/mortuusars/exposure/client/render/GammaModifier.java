@@ -1,7 +1,6 @@
 package io.github.mortuusars.exposure.client.render;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 
 public class GammaModifier {
     private static float offset = 0f;
@@ -11,7 +10,7 @@ public class GammaModifier {
     }
 
     public static void apply(float offsetValue) {
-        offsetValue = Mth.clamp(offsetValue, -1F, 1F);
+        offsetValue = Math.clamp(offsetValue, -1F, 1F);
         if (offset != offsetValue) {
             offset = offsetValue;
             // Update light texture immediately:

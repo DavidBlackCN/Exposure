@@ -32,9 +32,9 @@ public class ColorBalanceEffect implements PixelEffect {
         int green = ARGB.green(colorARGB);
         int blue = ARGB.blue(colorARGB);
 
-        red = Mth.clamp(Mth.floor(red * (r + 1)), 0, 255);
-        green = Mth.clamp(Mth.floor(green * (g + 1)), 0, 255);
-        blue = Mth.clamp(Mth.floor(blue * (b + 1)), 0, 255);
+        red = Math.clamp(Mth.floor(red * (r + 1)), 0, 255);
+        green = Math.clamp(Mth.floor(green * (g + 1)), 0, 255);
+        blue = Math.clamp(Mth.floor(blue * (b + 1)), 0, 255);
 
         return ARGB.color(alpha, red, green, blue);
     }

@@ -2,7 +2,6 @@ package io.github.mortuusars.exposure.client.image.modifier.pixel;
 
 import com.google.common.base.Preconditions;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public class ContrastEffect implements PixelEffect {
     protected final float contrast;
@@ -29,9 +28,9 @@ public class ContrastEffect implements PixelEffect {
         int blue = ARGB.blue(colorARGB);
 
         int contrastValue = Math.round(127 * (1f + contrast));
-        red = Mth.clamp((red - 127) * contrastValue / 127 + 127, 0, 255);
-        green = Mth.clamp((green - 127) * contrastValue / 127 + 127, 0, 255);
-        blue = Mth.clamp((blue - 127) * contrastValue / 127 + 127, 0, 255);
+        red = Math.clamp((red - 127) * contrastValue / 127 + 127, 0, 255);
+        green = Math.clamp((green - 127) * contrastValue / 127 + 127, 0, 255);
+        blue = Math.clamp((blue - 127) * contrastValue / 127 + 127, 0, 255);
 
         return ARGB.color(alpha, red, green, blue);
     }

@@ -39,7 +39,7 @@ public class SteppedZoom {
 
     public void setTarget(double target) {
         this.current = get();
-        this.target = Mth.clamp(target, getMin(), getMax());
+        this.target = Math.clamp(target, getMin(), getMax());
         animation.resetProgress();
     }
 

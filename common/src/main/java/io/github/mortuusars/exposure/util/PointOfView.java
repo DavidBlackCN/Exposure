@@ -24,7 +24,7 @@ public record PointOfView(Vec3 pos, Vec3 dir) {
                 entity.position().add(0, entity.getEyeHeight(), 0),
                 // Not allowing xRot to reach 90deg because it'll cause problems with rotations down the line.
                 // Precision is not that important here.
-                Vec3.directionFromRotation(Mth.clamp(entity.getXRot(), -89, 89), entity.getYRot()));
+                Vec3.directionFromRotation(Math.clamp(entity.getXRot(), -89, 89), entity.getYRot()));
     }
 
     // --

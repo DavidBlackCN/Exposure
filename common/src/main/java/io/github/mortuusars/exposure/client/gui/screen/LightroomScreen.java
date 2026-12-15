@@ -4,28 +4,28 @@ import com.google.common.base.Preconditions;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.ExposureClient;
-import io.github.mortuusars.exposure.Config;
+import io.github.mortuusars.exposure.client.gui.component.CycleButton;
 import io.github.mortuusars.exposure.client.gui.toast.BetterTutorialToast;
 import io.github.mortuusars.exposure.client.gui.toast.ToastIcon;
-import io.github.mortuusars.exposure.client.input.Key;
-import io.github.mortuusars.exposure.client.input.KeyBindings;
-import io.github.mortuusars.exposure.client.util.Minecrft;
-import io.github.mortuusars.exposure.world.block.entity.Lightroom;
-import io.github.mortuusars.exposure.world.block.entity.LightroomBlockEntity;
-import io.github.mortuusars.exposure.client.gui.component.CycleButton;
 import io.github.mortuusars.exposure.client.image.modifier.ImageEffect;
 import io.github.mortuusars.exposure.client.image.renderable.RenderableImage;
+import io.github.mortuusars.exposure.client.input.Key;
+import io.github.mortuusars.exposure.client.input.KeyBindings;
 import io.github.mortuusars.exposure.client.render.image.RenderCoordinates;
-import io.github.mortuusars.exposure.world.camera.FilmColor;
+import io.github.mortuusars.exposure.client.util.Minecrft;
+import io.github.mortuusars.exposure.util.PagingDirection;
+import io.github.mortuusars.exposure.world.block.entity.Lightroom;
+import io.github.mortuusars.exposure.world.block.entity.LightroomBlockEntity;
 import io.github.mortuusars.exposure.world.camera.ExposureType;
-import io.github.mortuusars.exposure.world.item.FilmRollItem;
-import io.github.mortuusars.exposure.world.lightroom.PrintingMode;
-import io.github.mortuusars.exposure.world.item.DevelopedFilmItem;
+import io.github.mortuusars.exposure.world.camera.FilmColor;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.inventory.LightroomMenu;
-import io.github.mortuusars.exposure.util.PagingDirection;
+import io.github.mortuusars.exposure.world.item.DevelopedFilmItem;
+import io.github.mortuusars.exposure.world.item.FilmRollItem;
+import io.github.mortuusars.exposure.world.lightroom.PrintingMode;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -33,12 +33,14 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -89,7 +91,17 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
     protected Map<Integer, Rect2i> slotPlaceholders = Collections.emptyMap();
 
     protected boolean hasShownDevelopingToast;
+    private SlotWidget filmWidget;
     private boolean filmSlotClickHandled;
+
+    @Override
+    protected void updateSlotWidgets() {
+        var widgets = menu.slots.stream()
+                .map(slot -> new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, SlotWidget.defaultTooltip(minecraft)))
+                .toList();
+        filmWidget = widgets.get(Lightroom.FILM_SLOT);
+        setSlotWidgets(widgets);
+    }
 
     public LightroomScreen(LightroomMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 209);
@@ -177,27 +189,31 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
         updateButtons();
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
+        extractTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     protected void updateButtons() {
         boolean serverConfigLoaded = Config.Server.SPEC.isLoaded();
         printButton.active = serverConfigLoaded && (getMenu().getBlockEntity().canPrint()
                 || (player.isCreative() && Minecrft.get().hasShiftDown() && getMenu().getBlockEntity().canPrintInCreativeMode()));
-        printButton.visible = !getMenu().isPrinting();
+        printButton.setVisible(!getMenu().isPrinting());
         if (serverConfigLoaded) {
             updatePrintButtonTooltip();
         }
 
         printingModeToggleButton.active = true;
-        printingModeToggleButton.visible = getMenu().canChangeProcess();
+        printingModeToggleButton.setVisible(getMenu().canChangeProcess());
     }
 
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+        super.extractBackground(guiGraphics);
         renderBg(guiGraphics, partialTick, mouseX, mouseY);
     }
 
@@ -282,9 +298,7 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
         }
     }
 
-    @Override
-    protected void extractTooltip(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-        super.extractTooltip(guiGraphics, mouseX, mouseY);
+    private void extractTooltip(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
 
         boolean advancedTooltips = Minecraft.getInstance().options.advancedItemTooltips;
         int selectedFrame = getMenu().getSelectedFrame();
@@ -367,13 +381,13 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
     }
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop) {
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
         // The film slot intentionally sits in a tab outside the main 176 px panel.
         // Keep all of that tab inside the container click area.
         if (isOverFilmSlotTab(mouseX, mouseY)) {
             return false;
         }
-        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop);
+        return super.hasClickedOutside(mouseX, mouseY);
     }
 
     public void renderFrame(@NotNull Frame frame, GuiGraphicsExtractor guiGraphics,
@@ -472,7 +486,7 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
         ContainerInput input = event.hasShiftDown() ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP;
         // SDL reports mouse buttons as 1/3, while container slot packets still use 0/1.
         int containerButton = button == InputConstants.MOUSE_BUTTON_RIGHT ? 1 : 0;
-        slotClicked(filmSlot, filmSlot.index, containerButton, input);
+        slotClicked(filmWidget, filmSlot.index, containerButton, input);
         // slotClicked completes the interaction immediately. Consume the matching
         // release so it cannot become a second click that puts the film back.
         filmSlotClickHandled = true;
@@ -499,7 +513,7 @@ public class LightroomScreen extends AbstractContainerScreen<LightroomMenu> {
         Preconditions.checkState(minecraft.gameMode != null);
         int buttonId = navigation == PagingDirection.NEXT ? LightroomMenu.NEXT_FRAME_BUTTON_ID : LightroomMenu.PREVIOUS_FRAME_BUTTON_ID;
         clickButton(buttonId);
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get(),
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.CAMERA_LENS_RING_CLICK.get()),
                 1f, ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f));
 
         // Update block entity clientside to faster update advance frame arrows:

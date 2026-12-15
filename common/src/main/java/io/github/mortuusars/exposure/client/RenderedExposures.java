@@ -13,6 +13,7 @@ import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.level.storage.ExposureData;
 import io.github.mortuusars.exposure.data.ColorPalettes;
 import io.github.mortuusars.exposure.util.UnixTimestamp;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,6 +23,8 @@ import java.util.Map;
 public class RenderedExposures {
     private final Map<String, RenderedExposureInstance> cachedRenderedExposures = new HashMap<>();
 
+    private final Map<Identifier, RenderableImage> resourceImages = new HashMap<>();
+
     public RenderableImage getOrCreate(Frame frame) {
         RenderableImage image = getOrCreateRaw(frame.identifier());
         return Censor.isAllowedToRender(frame)
@@ -30,7 +33,7 @@ public class RenderedExposures {
     }
 
     public RenderableImage getOrCreateRaw(ExposureIdentifier identifier) {
-        return identifier.map(this::getOrCreateRaw, ResourceImage::getOrCreate);
+        return identifier.map(this::getOrCreateRaw, location -> resourceImages.computeIfAbsent(location, ResourceImage::load));
     }
 
     public RenderableImage getOrCreateRaw(String id) {
@@ -55,6 +58,7 @@ public class RenderedExposures {
 
     public void clearCache() {
         cachedRenderedExposures.clear();
+        resourceImages.clear();
     }
 
     public void clearStale() {

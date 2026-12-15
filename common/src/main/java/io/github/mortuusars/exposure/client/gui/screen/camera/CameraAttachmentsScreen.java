@@ -1,7 +1,7 @@
 package io.github.mortuusars.exposure.client.gui.screen.camera;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.Blaze3D;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.mortuusars.exposure.Config;
 import io.github.mortuusars.exposure.Exposure;
@@ -12,21 +12,22 @@ import io.github.mortuusars.exposure.client.gui.toast.BetterTutorialToast;
 import io.github.mortuusars.exposure.client.gui.toast.ToastIcon;
 import io.github.mortuusars.exposure.client.input.KeyboardHandler;
 import io.github.mortuusars.exposure.client.util.Minecrft;
-import io.github.mortuusars.exposure.util.supporter.Supporters;
-import io.github.mortuusars.exposure.util.color.Color;
-import io.github.mortuusars.exposure.data.Lenses;
 import io.github.mortuusars.exposure.data.Filter;
 import io.github.mortuusars.exposure.data.Filters;
+import io.github.mortuusars.exposure.data.Lenses;
+import io.github.mortuusars.exposure.util.color.Color;
+import io.github.mortuusars.exposure.util.supporter.Supporters;
 import io.github.mortuusars.exposure.world.inventory.AbstractCameraAttachmentsMenu;
 import io.github.mortuusars.exposure.world.inventory.CameraInHandAttachmentsMenu;
 import net.minecraft.ChatFormatting;
-import net.minecraft.util.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -37,6 +38,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -146,8 +148,9 @@ public class CameraAttachmentsScreen extends AbstractContainerScreen<AbstractCam
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        extractTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
 
         // Disabled slot overlay
         for (Slot slot : getMenu().slots) {
@@ -159,8 +162,11 @@ public class CameraAttachmentsScreen extends AbstractContainerScreen<AbstractCam
     }
 
     @Override
-    public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(@NotNull GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+        super.extractBackground(guiGraphics);
         renderBg(guiGraphics, partialTick, mouseX, mouseY);
     }
 
@@ -261,8 +267,7 @@ public class CameraAttachmentsScreen extends AbstractContainerScreen<AbstractCam
         }
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
+    private void extractTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
         boolean hoveredOverPart = true; // easier to set it to false in else block, than in every if block.
 
         if (isMouseOver(flash, x, y)) {
@@ -292,7 +297,6 @@ public class CameraAttachmentsScreen extends AbstractContainerScreen<AbstractCam
             guiGraphics.setTooltipForNextFrame(font, getTooltipLines(tooltip), x, y);
         } else {
             hoveredOverPart = false;
-            super.extractTooltip(guiGraphics, x, y);
         }
 
         if (!hasHoveredOverPart && hoveredOverPart && System.currentTimeMillis() - openedAt > 3000) {
@@ -301,8 +305,15 @@ public class CameraAttachmentsScreen extends AbstractContainerScreen<AbstractCam
     }
 
     @Override
+    protected void updateSlotWidgets() {
+        SlotWidget.TooltipProvider tooltips = (slot, stack) -> Tooltip.createForItem(getTooltipFromContainerItem(stack), stack);
+        setSlotWidgets(menu.slots.stream()
+                .map(slot -> new SlotWidget(slot, minecraft, imageWidth, leftPos, topPos, tooltips))
+                .toList());
+    }
+
     public @NotNull List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        List<Component> tooltip = super.getTooltipFromContainerItem(stack);
+        List<Component> tooltip = Screen.getTooltipFromItem(minecraft, stack);
 
         Lenses.getFocalRange(Minecrft.registryAccess(), stack).ifPresent(focalRange -> {
             tooltip.add(Component.translatable("gui.exposure.camera_controls.focal_range", focalRange.getSerializedName())

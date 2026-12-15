@@ -1,12 +1,12 @@
 package io.github.mortuusars.exposure.client.gui.screen.element;
 
+import net.minecraft.core.Holder;
 import io.github.mortuusars.exposure.client.util.Minecrft;
 import io.github.mortuusars.exposure.util.PagingDirection;
 import io.github.mortuusars.exposure.world.sound.SoundEffect;
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -99,7 +99,7 @@ public class Pager {
     }
 
     public boolean changePage(int page) {
-        page = Mth.clamp(page, 0, Math.max(0, this.pagesCount - 1));
+        page = Math.clamp(page, 0, Math.max(0, this.pagesCount - 1));
         int oldPage = currentPage;
         if (currentPage == page) {
             return false;
@@ -113,7 +113,7 @@ public class Pager {
      * Sets page without side effects (except button visibility). Useful when setting up starting page.
      */
     public void setPage(int index) {
-        currentPage = Mth.clamp(index, 0, Math.max(0, this.pagesCount - 1));
+        currentPage = Math.clamp(index, 0, Math.max(0, this.pagesCount - 1));
         updateButtonVisibility();
     }
 
@@ -172,16 +172,16 @@ public class Pager {
 
     public void updateButtonVisibility() {
         if (previousPageButton != null) {
-            previousPageButton.visible = isPagingDirectionAvailable(PagingDirection.PREVIOUS);
+            previousPageButton.setVisible(isPagingDirectionAvailable(PagingDirection.PREVIOUS));
         }
         if (nextPageButton != null) {
-            nextPageButton.visible = isPagingDirectionAvailable(PagingDirection.NEXT);
+            nextPageButton.setVisible(isPagingDirectionAvailable(PagingDirection.NEXT));
         }
     }
 
     public void playChangeSound() {
         getChangeSound().ifPresent(sound -> Minecrft.get().getSoundManager().play(
-                SimpleSoundInstance.forUI(sound.get(), sound.getFinalPitch(), sound.volume())));
+                SimpleSoundInstance.forUI(Holder.direct(sound.get()), sound.getFinalPitch(), sound.volume())));
     }
 
     @FunctionalInterface

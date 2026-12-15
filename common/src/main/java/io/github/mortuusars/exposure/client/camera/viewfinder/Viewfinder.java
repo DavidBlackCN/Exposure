@@ -156,7 +156,7 @@ public class Viewfinder {
             return false;
         }
 
-        net.minecraft.client.input.KeyEvent event = new net.minecraft.client.input.KeyEvent(key, scanCode, modifiers);
+        net.minecraft.client.input.KeyEvent event = new net.minecraft.client.input.KeyEvent(key, scanCode, modifiers, action == InputConstants.REPEAT);
         return (action == InputConstants.PRESS && keyBindings.keyPressed(event))
               || (action == InputConstants.RELEASE && keyBindings.keyReleased(event))
               || zoom().keyPressed(key, scanCode, action, modifiers);

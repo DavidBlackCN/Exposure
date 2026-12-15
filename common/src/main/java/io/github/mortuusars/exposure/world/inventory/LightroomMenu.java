@@ -9,7 +9,6 @@ import io.github.mortuusars.exposure.world.item.FilmItem;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -43,7 +42,7 @@ public class LightroomMenu extends AbstractContainerMenu {
         this.data = containerData;
 
         {
-            this.addSlot(new Slot(blockEntity, Lightroom.FILM_SLOT, -20, 42) {
+            this.addSlot(new Slot(blockEntity, Lightroom.FILM_SLOT, -20, 42, Slot.Section.INPUT) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return blockEntity.isItemValidForSlot(Lightroom.FILM_SLOT, stack);
@@ -60,31 +59,31 @@ public class LightroomMenu extends AbstractContainerMenu {
                 }
             });
 
-            this.addSlot(new Slot(blockEntity, Lightroom.PAPER_SLOT, 8, 92){
+            this.addSlot(new Slot(blockEntity, Lightroom.PAPER_SLOT, 8, 92, Slot.Section.INPUT){
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return blockEntity.isItemValidForSlot(Lightroom.PAPER_SLOT, stack);
                 }
             });
-            this.addSlot(new Slot(blockEntity, Lightroom.CYAN_SLOT, 42, 92){
+            this.addSlot(new Slot(blockEntity, Lightroom.CYAN_SLOT, 42, 92, Slot.Section.INPUT){
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return blockEntity.isItemValidForSlot(Lightroom.CYAN_SLOT, stack);
                 }
             });
-            this.addSlot(new Slot(blockEntity, Lightroom.MAGENTA_SLOT, 60, 92){
+            this.addSlot(new Slot(blockEntity, Lightroom.MAGENTA_SLOT, 60, 92, Slot.Section.INPUT){
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return blockEntity.isItemValidForSlot(Lightroom.MAGENTA_SLOT, stack);
                 }
             });
-            this.addSlot(new Slot(blockEntity, Lightroom.YELLOW_SLOT, 78, 92){
+            this.addSlot(new Slot(blockEntity, Lightroom.YELLOW_SLOT, 78, 92, Slot.Section.INPUT){
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return blockEntity.isItemValidForSlot(Lightroom.YELLOW_SLOT, stack);
                 }
             });
-            this.addSlot(new Slot(blockEntity, Lightroom.BLACK_SLOT, 96, 92){
+            this.addSlot(new Slot(blockEntity, Lightroom.BLACK_SLOT, 96, 92, Slot.Section.INPUT){
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return blockEntity.isItemValidForSlot(Lightroom.BLACK_SLOT, stack);
@@ -92,7 +91,7 @@ public class LightroomMenu extends AbstractContainerMenu {
             });
 
             // OUTPUT
-            this.addSlot(new Slot(blockEntity, Lightroom.RESULT_SLOT, 148, 92) {
+            this.addSlot(new Slot(blockEntity, Lightroom.RESULT_SLOT, 148, 92, Slot.Section.RESULT) {
                 @Override
                 public boolean mayPlace(@NotNull ItemStack stack) {
                     return false;
@@ -115,14 +114,14 @@ public class LightroomMenu extends AbstractContainerMenu {
         // Player inventory slots
         for(int row = 0; row < 3; ++row) {
             for(int column = 0; column < 9; ++column) {
-                this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 127 + row * 18));
+                this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 8 + column * 18, 127 + row * 18, Slot.Section.INVENTORY));
             }
         }
 
         // Player hotbar slots
         // Hotbar should go after main inventory for Shift+Click to work properly.
         for(int index = 0; index < 9; ++index) {
-            this.addSlot(new Slot(playerInventory, index, 8 + index * 18, 185));
+            this.addSlot(new Slot(playerInventory, index, 8 + index * 18, 185, Slot.Section.HOTBAR));
         }
 
         this.addDataSlots(data);
@@ -188,7 +187,7 @@ public class LightroomMenu extends AbstractContainerMenu {
                 int selectedFrame = data.get(LightroomBlockEntity.CONTAINER_DATA_SELECTED_FRAME_ID);
                 int change = buttonId == NEXT_FRAME_BUTTON_ID ? 1 : -1;
                 selectedFrame = selectedFrame + change;
-                selectedFrame = Mth.clamp(selectedFrame, 0, framesCount - 1);
+                selectedFrame = Math.clamp(selectedFrame, 0, framesCount - 1);
                 data.set(LightroomBlockEntity.CONTAINER_DATA_SELECTED_FRAME_ID, selectedFrame);
             }
             return true;

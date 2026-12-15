@@ -33,7 +33,7 @@ public class CameraInHandAttachmentsMenu extends AbstractCameraAttachmentsMenu {
         //Player Inventory
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(playerInventory, (column + row * 9) + 9, column * 18 + 8, 103 + row * 18) {
+                addSlot(new Slot(playerInventory, (column + row * 9) + 9, column * 18 + 8, 103 + row * 18, Slot.Section.INVENTORY) {
                     @Override
                     public boolean mayPickup(@NotNull Player player) {
                         return super.mayPickup(player) && getContainerSlot() != cameraSlotIndex;
@@ -55,7 +55,7 @@ public class CameraInHandAttachmentsMenu extends AbstractCameraAttachmentsMenu {
         //Hotbar
         for (int slot = 0; slot < 9; slot++) {
             int finalSlot = slot;
-            addSlot(new Slot(playerInventory, finalSlot, slot * 18 + 8, 161) {
+            addSlot(new Slot(playerInventory, finalSlot, slot * 18 + 8, 161, Slot.Section.HOTBAR) {
                 @Override
                 public boolean mayPickup(@NotNull Player player) {
                     return super.mayPickup(player) && getContainerSlot() != cameraSlotIndex;

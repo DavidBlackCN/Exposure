@@ -29,7 +29,7 @@ public class LevelUtil {
         return level.structureManager().getAllStructuresAt(pos).keySet().stream()
                 .filter(structure -> {
                     StructureStart structureStart = level.structureManager().getStructureAt(pos, structure);
-                    return structureStart.isValid();
+                    return structureStart != null;
                 })
                 .map(registry::getKey)
                 .filter(Objects::nonNull)

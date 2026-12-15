@@ -4,7 +4,7 @@ import io.github.mortuusars.exposure.util.Rect2f;
 import net.minecraft.util.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -20,31 +20,31 @@ public class GuiUtil {
     public static int normalizedTint(float red, float green, float blue, float alpha) {
         float scale = Math.max(1.0F, Math.max(red, Math.max(green, blue)));
         return ARGB.colorFromFloat(
-                Mth.clamp(alpha, 0.0F, 1.0F),
-                Mth.clamp(red / scale, 0.0F, 1.0F),
-                Mth.clamp(green / scale, 0.0F, 1.0F),
-                Mth.clamp(blue / scale, 0.0F, 1.0F));
+                Math.clamp(alpha, 0.0F, 1.0F),
+                Math.clamp(red / scale, 0.0F, 1.0F),
+                Math.clamp(green / scale, 0.0F, 1.0F),
+                Math.clamp(blue / scale, 0.0F, 1.0F));
     }
 
     public static void blit(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
                             int u, int v, int width, int height) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, 256, 256);
     }
 
     public static void blit(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
                             int u, int v, int width, int height, int textureWidth, int textureHeight) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
     public static void blitColored(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
                                    int u, int v, int width, int height, int textureWidth, int textureHeight, int color) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height,
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height,
                 textureWidth, textureHeight, color);
     }
 
     public static void blit(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int ignoredZ,
                             int u, int v, int width, int height, int textureWidth, int textureHeight) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
     public static void drawRect(GuiGraphicsExtractor guiGraphics, Rect2f rect, int color) {
@@ -80,7 +80,7 @@ public class GuiUtil {
             guiGraphics.text(font, text, minX - (int)g, y, color, false);
             guiGraphics.disableScissor();
         } else {
-            int l = Mth.clamp(centerX, minX + fontWidth / 2, maxX - fontWidth / 2);
+            int l = Math.clamp(centerX, minX + fontWidth / 2, maxX - fontWidth / 2);
             guiGraphics.centeredText(font, text, l, y, color);
         }
     }

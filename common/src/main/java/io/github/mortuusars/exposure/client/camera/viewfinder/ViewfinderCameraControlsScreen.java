@@ -116,7 +116,7 @@ public class ViewfinderCameraControlsScreen extends Screen {
 
         FocalLengthButton focalLengthButton = new FocalLengthButton(elementX, elementY, SIDE_BUTTONS_WIDTH, BUTTON_HEIGHT, FOCAL_LENGTH_SPRITES);
         focalLengthButton.setTooltip(Tooltip.create(Component.translatable("gui.exposure.camera_controls.focal_length.tooltip")));
-        addRenderableOnly(focalLengthButton);
+        renderables.add(focalLengthButton);
         elementX += focalLengthButton.getWidth();
 
         addSeparator(elementX, elementY);
@@ -152,7 +152,7 @@ public class ViewfinderCameraControlsScreen extends Screen {
         }
 
         FrameCounterButton frameCounterButton = new FrameCounterButton(elementX, elementY, SIDE_BUTTONS_WIDTH, BUTTON_HEIGHT, FRAME_COUNTER_SPRITES);
-        addRenderableOnly(frameCounterButton);
+        renderables.add(frameCounterButton);
     }
 
     protected @NotNull Button createShutterSpeedButton() {
@@ -210,7 +210,7 @@ public class ViewfinderCameraControlsScreen extends Screen {
         ImageWidget sprite = ImageWidget.sprite(SEPARATOR_WIDTH, BUTTON_HEIGHT, SEPARATOR_SPRITE);
         sprite.setX(x);
         sprite.setY(y);
-        addRenderableOnly(sprite);
+        renderables.add(sprite);
     }
 
     /**
@@ -236,7 +236,7 @@ public class ViewfinderCameraControlsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
         if (!viewfinder.isLookingThrough()) {
             this.onClose();
             return;
@@ -253,13 +253,13 @@ public class ViewfinderCameraControlsScreen extends Screen {
             guiGraphics.pose().translate(-width / 2f, -height / 2f);
         }
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
 
         guiGraphics.pose().popMatrix();
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         // Prevents blur from rendering.
     }
 

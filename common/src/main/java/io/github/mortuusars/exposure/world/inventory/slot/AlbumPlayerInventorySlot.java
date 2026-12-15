@@ -7,7 +7,7 @@ public class AlbumPlayerInventorySlot extends Slot {
     protected boolean isActive;
 
     public AlbumPlayerInventorySlot(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, slot < 9 ? Section.HOTBAR : Section.INVENTORY);
     }
 
     @Override

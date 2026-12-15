@@ -37,9 +37,9 @@ public class NoiseEffect implements PixelEffect {
         int gNoise = (int) (random.nextGaussian() * intensity * 100);
         int bNoise = (int) (random.nextGaussian() * intensity * 100);
 
-        red = Mth.clamp(red + noise + rNoise, 0, 255);
-        green = Mth.clamp(green + noise + gNoise, 0, 255);
-        blue = Mth.clamp(blue + noise + bNoise, 0, 255);
+        red = Math.clamp(red + noise + rNoise, 0, 255);
+        green = Math.clamp(green + noise + gNoise, 0, 255);
+        blue = Math.clamp(blue + noise + bNoise, 0, 255);
 
         return ARGB.color(alpha, red, green, blue);
     }

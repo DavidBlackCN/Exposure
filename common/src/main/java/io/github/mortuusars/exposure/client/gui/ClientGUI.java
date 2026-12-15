@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -107,7 +106,7 @@ public class ClientGUI {
                 tooltipComponents.accept(Component.literal("  ").append(stacks.getFirst().getHoverName().copy().withStyle(yellow)));
             else { // Cycle stacks if it's not one:
                 int val = (int) Math.ceil((Minecraft.getInstance().level.getGameTime() + 10 * i) % (20f * stacks.size()) / 20f);
-                int index = Mth.clamp(val - 1, 0, stacks.size() - 1);
+                int index = Math.clamp(val - 1, 0, stacks.size() - 1);
 
                 tooltipComponents.accept(Component.literal("  ").append(stacks.get(index).getHoverName().copy().withStyle(yellow)));
             }

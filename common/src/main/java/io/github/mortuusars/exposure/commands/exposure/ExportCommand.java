@@ -1,24 +1,26 @@
 package io.github.mortuusars.exposure.commands.exposure;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.mortuusars.exposure.ExposureServer;
-import io.github.mortuusars.exposure.data.export.ExportSize;
 import io.github.mortuusars.exposure.commands.argument.ExposureLookArgument;
 import io.github.mortuusars.exposure.commands.argument.SizeMultiplierArgument;
 import io.github.mortuusars.exposure.commands.suggestion.ExposureIdSuggestionProvider;
 import io.github.mortuusars.exposure.data.export.ExportLook;
+import io.github.mortuusars.exposure.data.export.ExportSize;
 import io.github.mortuusars.exposure.network.Packets;
 import io.github.mortuusars.exposure.network.packet.clientbound.ExportS2CP;
 import io.github.mortuusars.exposure.network.packet.clientbound.ExportStopS2CP;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +32,7 @@ import static net.minecraft.commands.Commands.literal;
 public class ExportCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         return literal("export")
-                .requires((stack) -> stack.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+                .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_ADMIN)))
                 .then(id())
                 .then(all())
                 .then(literal("stop")
@@ -42,20 +44,20 @@ public class ExportCommand {
 
     private static ArgumentBuilder<CommandSourceStack, ?> id() {
         return literal("id")
-                .then(argument("id", StringArgumentType.string())
-                        .suggests(new ExposureIdSuggestionProvider())
+                .then(argument("id", StringArgument.string())
+                        .suggests(new ExposureIdSuggestionProvider().toBrigadier())
                         .executes(context -> exportExposures(context.getSource(),
-                                List.of(StringArgumentType.getString(context, "id")),
+                                List.of(StringArgument.getString(context, "id")),
                                 ExportSize.X1,
                                 ExportLook.REGULAR))
-                        .then(argument("size", new SizeMultiplierArgument())
+                        .then(argument("size", new SizeMultiplierArgument().toBrigadier())
                                 .executes(context -> exportExposures(context.getSource(),
-                                        List.of(StringArgumentType.getString(context, "id")),
+                                        List.of(StringArgument.getString(context, "id")),
                                         SizeMultiplierArgument.getSize(context, "size"),
                                         ExportLook.REGULAR))
-                                .then(argument("look", new ExposureLookArgument())
+                                .then(argument("look", new ExposureLookArgument().toBrigadier())
                                         .executes(context -> exportExposures(context.getSource(),
-                                                List.of(StringArgumentType.getString(context, "id")),
+                                                List.of(StringArgument.getString(context, "id")),
                                                 SizeMultiplierArgument.getSize(context, "size"),
                                                 ExposureLookArgument.getLook(context, "look"))))));
     }
@@ -63,11 +65,11 @@ public class ExportCommand {
     private static ArgumentBuilder<CommandSourceStack, ?> all() {
         return literal("all")
                 .executes(context -> exportAll(context.getSource(), ExportSize.X1, ExportLook.REGULAR))
-                .then(argument("size", new SizeMultiplierArgument())
+                .then(argument("size", new SizeMultiplierArgument().toBrigadier())
                         .executes(context -> exportAll(context.getSource(),
                                 SizeMultiplierArgument.getSize(context, "size"),
                                 ExportLook.REGULAR))
-                        .then(argument("look", new ExposureLookArgument())
+                        .then(argument("look", new ExposureLookArgument().toBrigadier())
                                 .executes(context -> exportAll(context.getSource(),
                                         SizeMultiplierArgument.getSize(context, "size"),
                                         ExposureLookArgument.getLook(context, "look")))));

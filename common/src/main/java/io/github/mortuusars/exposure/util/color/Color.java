@@ -2,7 +2,6 @@ package io.github.mortuusars.exposure.util.color;
 
 import com.google.common.base.Preconditions;
 import com.mojang.serialization.Codec;
-import net.minecraft.util.Mth;
 
 import java.util.Objects;
 
@@ -237,7 +236,7 @@ public record Color(int a, int r, int g, int b) {
     }
 
     public static int clamp(int channel) {
-        return Mth.clamp(channel, 0, 255);
+        return Math.clamp(channel, 0, 255);
     }
 
     public static int ABGRtoARGB(int ABGR) {

@@ -66,7 +66,7 @@ public final class FocalRange implements StringRepresentable {
     }
 
     public double focalLengthFromZoom(double zoom) {
-        zoom = Mth.clamp(zoom, 0, 1);
+        zoom = Math.clamp(zoom, 0, 1);
         return Mth.map(zoom, 0, 1, min, max);
     }
 
@@ -80,11 +80,11 @@ public final class FocalRange implements StringRepresentable {
     }
 
     public double clampFocalLength(double focalLength) {
-        return Mth.clamp(focalLength, min, max);
+        return Math.clamp(focalLength, min, max);
     }
 
     public double clampFov(double fov) {
-        return Mth.clamp(fov, Fov.focalLengthToFov(max), Fov.focalLengthToFov(min));
+        return Math.clamp(fov, Fov.focalLengthToFov(max), Fov.focalLengthToFov(min));
     }
 
     public static @NotNull FocalRange getDefault() {

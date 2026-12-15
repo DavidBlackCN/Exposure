@@ -1,5 +1,6 @@
 package io.github.mortuusars.exposure.client.gui.component;
 
+import net.minecraft.core.Holder;
 import com.google.common.base.Preconditions;
 import io.github.mortuusars.exposure.client.gui.Tooltips;
 import io.github.mortuusars.exposure.client.gui.Widgets;
@@ -11,14 +12,13 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -108,11 +108,11 @@ public class CycleButton<T> extends Button {
     }
 
     public T getCurrentValue() {
-        return values.get(Mth.clamp(currentIndex, 0, values.size() - 1));
+        return values.get(Math.clamp(currentIndex, 0, values.size() - 1));
     }
 
     public void setCurrentValue(T value) {
-        setCurrentIndex(Mth.clamp(values.indexOf(value), 0, values.size() - 1));
+        setCurrentIndex(Math.clamp(values.indexOf(value), 0, values.size() - 1));
     }
 
     public void setCurrentIndex(int index) {
@@ -147,12 +147,12 @@ public class CycleButton<T> extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         @Nullable WidgetSprites sprites = spritesMap.get(getCurrentValue());
         Identifier spriteLocation = sprites != null
-                ? sprites.get(isActive(), isHoveredOrFocused())
+                ? sprites.get(isActive(), isHighlighted())
                 : MissingTextureAtlasSprite.getLocation();
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, spriteLocation, getX(), getY(), getWidth(), getHeight());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, spriteLocation, getX(), getY(), getWidth(), getHeight());
     }
 
     @Override
@@ -188,7 +188,7 @@ public class CycleButton<T> extends Button {
     @Override
     public void playDownSound(SoundManager handler) {
         if (clickSound != null) {
-            handler.play(SimpleSoundInstance.forUI(clickSound, 1.0F));
+            handler.play(SimpleSoundInstance.forUI(Holder.direct(clickSound)));
         }
     }
 

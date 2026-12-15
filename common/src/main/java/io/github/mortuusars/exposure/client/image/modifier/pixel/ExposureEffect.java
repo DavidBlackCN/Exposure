@@ -56,9 +56,9 @@ public class ExposureEffect implements PixelEffect {
         // BUT it does not look perfect (IDK, maybe because of dithering), so we blend them together.
         // This makes transitions smoother, subtler. Which looks good imo.
         return ARGB.color(alpha,
-                Mth.clamp(Mth.lerpInt(0.5f, (int)r, rdst[0]), 0, 255),
-                Mth.clamp(Mth.lerpInt(0.5f, (int)g, rdst[1]), 0, 255),
-                Mth.clamp(Mth.lerpInt(0.5f, (int)b, rdst[2]), 0, 255));
+                Math.clamp(Mth.lerpInt(0.5f, (int)r, rdst[0]), 0, 255),
+                Math.clamp(Mth.lerpInt(0.5f, (int)g, rdst[1]), 0, 255),
+                Math.clamp(Mth.lerpInt(0.5f, (int)b, rdst[2]), 0, 255));
     }
 
     /**
@@ -71,9 +71,9 @@ public class ExposureEffect implements PixelEffect {
         float max = Math.max(red, Math.max(green, blue));
         if (max <= threshold) {
             return new int[]{
-                    Mth.clamp(Math.round(red), 0, 255),
-                    Mth.clamp(Math.round(green), 0, 255),
-                    Mth.clamp(Math.round(blue), 0, 255)};
+                    Math.clamp(Math.round(red), 0, 255),
+                    Math.clamp(Math.round(green), 0, 255),
+                    Math.clamp(Math.round(blue), 0, 255)};
         }
 
         float total = red + green + blue;
@@ -84,9 +84,9 @@ public class ExposureEffect implements PixelEffect {
         float x = (3f * threshold - total) / (3f * max - total);
         float gray = threshold - x * max;
         return new int[]{
-                Mth.clamp(Math.round(gray + x * red), 0, 255),
-                Mth.clamp(Math.round(gray + x * green), 0, 255),
-                Mth.clamp(Math.round(gray + x * blue), 0, 255)};
+                Math.clamp(Math.round(gray + x * red), 0, 255),
+                Math.clamp(Math.round(gray + x * green), 0, 255),
+                Math.clamp(Math.round(gray + x * blue), 0, 255)};
     }
 
     @Override

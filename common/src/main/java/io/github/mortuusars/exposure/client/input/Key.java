@@ -58,12 +58,12 @@ public interface Key {
 
     static Key press(KeyMapping keyMapping) {
         return (key, code, action, mods) -> Key.actionMatches(InputConstants.PRESS, action)
-                && keyMapping.matches(new KeyEvent(key, code, mods));
+                && keyMapping.matches(new KeyEvent(key, code, mods, action == InputConstants.REPEAT));
     }
 
     static Key release(KeyMapping keyMapping) {
         return (key, code, action, mods) -> Key.actionMatches(InputConstants.RELEASE, action)
-                && keyMapping.matches(new KeyEvent(key, code, mods));
+                && keyMapping.matches(new KeyEvent(key, code, mods, action == InputConstants.REPEAT));
     }
 
     record KeyWithPredicate(Key key, Supplier<Boolean> predicate) implements Key {

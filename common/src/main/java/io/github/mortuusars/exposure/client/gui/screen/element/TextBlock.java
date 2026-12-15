@@ -96,7 +96,9 @@ public class TextBlock extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         for (int i = 0; i < renderedLines.size(); i++) {
             FormattedCharSequence line = renderedLines.get(i);
 

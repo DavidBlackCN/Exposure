@@ -9,7 +9,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.IMEPreeditOverlay;
-import net.minecraft.client.gui.font.TextFieldHelper;
+import net.minecraft.client.gui.components.MultilineTextField;
+import net.minecraft.client.gui.components.Whence;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
@@ -17,7 +18,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -39,7 +39,7 @@ public class TextBox extends AbstractWidget {
     public int selectionColor = 0xFF0000FF;
     public int selectionUnfocusedColor = 0x880000FF;
 
-    public final TextFieldHelper textFieldHelper;
+    private final MultilineTextField editor;
     protected DisplayCache displayCache = new DisplayCache();
     protected int frameTick;
     protected long lastClickTime;
@@ -52,10 +52,39 @@ public class TextBox extends AbstractWidget {
         this.font = font;
         this.textGetter = textGetter;
         this.textSetter = textSetter;
-        textFieldHelper = new TextFieldHelper(this::getText, this::setText,
-                TextFieldHelper.createClipboardGetter(Minecraft.getInstance()),
-                TextFieldHelper.createClipboardSetter(Minecraft.getInstance()),
-                this::validateText);
+        editor = new MultilineTextField(font, width);
+        editor.setValue(getText());
+    }
+
+    private void moveCursor(int index, boolean selecting) {
+        editor.setSelecting(selecting);
+        editor.seekCursor(Whence.ABSOLUTE, index);
+    }
+
+    private int selectionAnchor() {
+        var selection = editor.getSelected();
+        return selection.beginIndex() == editor.cursor() ? selection.endIndex() : selection.beginIndex();
+    }
+
+    private void syncEditor() {
+        String text = getText();
+        if (!editor.value().equals(text)) {
+            editor.setValue(text);
+            clearDisplayCache();
+        }
+    }
+
+    private void commitEdit(int cursor, int anchor) {
+        if (!editor.value().equals(getText())) {
+            if (validateText(editor.value())) {
+                setText(editor.value());
+            } else {
+                editor.setValue(getText());
+                moveCursor(anchor, false);
+                moveCursor(cursor, true);
+            }
+        }
+        clearDisplayCache();
     }
 
     public void tick() {
@@ -111,7 +140,8 @@ public class TextBox extends AbstractWidget {
     }
 
     public void setCursorToEnd() {
-        textFieldHelper.setCursorToEnd();
+        syncEditor();
+        moveCursor(getText().length(), false);
         clearDisplayCache();
     }
 
@@ -120,8 +150,9 @@ public class TextBox extends AbstractWidget {
     }
 
     protected DisplayCache getDisplayCache() {
+        syncEditor();
         if (displayCache.needsRebuilding)
-            displayCache.rebuild(font, getText(), textFieldHelper.getCursorPos(), textFieldHelper.getSelectionPos(),
+            displayCache.rebuild(font, getText(), editor.cursor(), selectionAnchor(),
                     getX(), getY(), getWidth(), getHeight(), horizontalAlignment);
         return displayCache;
     }
@@ -139,7 +170,7 @@ public class TextBox extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         DisplayCache displayCache = this.getDisplayCache();
         for (DisplayCache.LineInfo lineInfo : displayCache.lines) {
             guiGraphics.text(this.font, lineInfo.asComponent, getX() + lineInfo.x, getY() + lineInfo.y, getCurrentFontColor(), false);
@@ -225,8 +256,8 @@ public class TextBox extends AbstractWidget {
     }
 
     protected boolean handleKeyPressed(KeyEvent event) {
+        syncEditor();
         int keyCode = event.key();
-        TextFieldHelper.CursorStep cursorStep = event.hasControlDown() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
         if (keyCode == InputConstants.KEY_UP) {
             changeLine(-1);
             return true;
@@ -239,29 +270,34 @@ public class TextBox extends AbstractWidget {
         } else if (keyCode == InputConstants.KEY_END) {
             keyEnd();
             return true;
-        } else if (keyCode == InputConstants.KEY_BACKSPACE) {
-            textFieldHelper.removeFromCursor(-1, cursorStep);
-            return true;
-        } else if (keyCode == InputConstants.KEY_DELETE) {
-            textFieldHelper.removeFromCursor(1, cursorStep);
-            return true;
-        } else if (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER) {
-            textFieldHelper.insertText(CommonComponents.NEW_LINE.getString());
-            return true;
         }
 
-        return textFieldHelper.keyPressed(event);
+        int cursor = editor.cursor();
+        int anchor = selectionAnchor();
+        if (!event.hasControlDown() && (keyCode == InputConstants.KEY_LEFT || keyCode == InputConstants.KEY_RIGHT)) {
+            int direction = keyCode == InputConstants.KEY_LEFT ? -1 : 1;
+            moveCursor(Util.offsetByCodepoints(editor.value(), cursor, direction), event.hasShiftDown());
+        } else if (!event.hasControlDown() && (keyCode == InputConstants.KEY_BACKSPACE || keyCode == InputConstants.KEY_DELETE)) {
+            int direction = keyCode == InputConstants.KEY_BACKSPACE ? -1 : 1;
+            int next = Util.offsetByCodepoints(editor.value(), cursor, direction);
+            editor.deleteText(next - cursor);
+        } else if (!editor.keyPressed(event)) {
+            return false;
+        }
+        commitEdit(cursor, anchor);
+        return true;
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (!capturesInput())
-            return false;
+        if (!capturesInput() || !event.isAllowedChatCharacter()) return false;
 
-        boolean typed = textFieldHelper.charTyped(event);
-        if (typed)
-            clearDisplayCache();
-        return typed;
+        syncEditor();
+        int cursor = editor.cursor();
+        int anchor = selectionAnchor();
+        editor.insertText(event.codepointAsString());
+        commitEdit(cursor, anchor);
+        return true;
     }
 
     @Override
@@ -280,13 +316,14 @@ public class TextBox extends AbstractWidget {
         int index = indexAt(event);
         if (index >= 0) {
             if (index == lastIndex && currentTime - lastClickTime < 250L) {
-                if (!textFieldHelper.isSelecting()) {
+                if (!editor.hasSelection()) {
                     selectWord(index);
                 } else {
-                    textFieldHelper.selectAll();
+                    moveCursor(0, false);
+                    moveCursor(getText().length(), true);
                 }
             } else {
-                textFieldHelper.setCursorPos(index, event.hasShiftDown());
+                moveCursor(index, event.hasShiftDown());
             }
             clearDisplayCache();
         }
@@ -296,7 +333,7 @@ public class TextBox extends AbstractWidget {
 
     @Override
     protected void onDrag(MouseButtonEvent event, double dragX, double dragY) {
-        textFieldHelper.setCursorPos(indexAt(event), true);
+        moveCursor(indexAt(event), true);
         clearDisplayCache();
     }
 
@@ -306,34 +343,34 @@ public class TextBox extends AbstractWidget {
 
     protected void selectWord(int index) {
         String string = this.getText();
-        this.textFieldHelper.setSelectionRange(StringSplitter.getWordPosition(string, -1, index, false),
-                StringSplitter.getWordPosition(string, 1, index, false));
+        moveCursor(StringSplitter.getWordPosition(string, -1, index, false), false);
+        moveCursor(StringSplitter.getWordPosition(string, 1, index, false), true);
     }
 
     protected void changeLine(int yChange) {
-        int cursorPos = this.textFieldHelper.getCursorPos();
+        int cursorPos = this.editor.cursor();
         int line = this.getDisplayCache().changeLine(cursorPos, yChange);
-        this.textFieldHelper.setCursorPos(line, Minecraft.getInstance().hasShiftDown());
+        this.moveCursor(line, Minecraft.getInstance().hasShiftDown());
     }
 
     protected void keyHome() {
         if (Minecraft.getInstance().hasControlDown()) {
-            this.textFieldHelper.setCursorToStart(Minecraft.getInstance().hasShiftDown());
+            this.moveCursor(0, Minecraft.getInstance().hasShiftDown());
         } else {
-            int cursorIndex = this.textFieldHelper.getCursorPos();
+            int cursorIndex = this.editor.cursor();
             int lineStartIndex = this.getDisplayCache().findLineStart(cursorIndex);
-            this.textFieldHelper.setCursorPos(lineStartIndex, Minecraft.getInstance().hasShiftDown());
+            this.moveCursor(lineStartIndex, Minecraft.getInstance().hasShiftDown());
         }
     }
 
     protected void keyEnd() {
         if (Minecraft.getInstance().hasControlDown()) {
-            this.textFieldHelper.setCursorToEnd(Minecraft.getInstance().hasShiftDown());
+            this.moveCursor(getText().length(), Minecraft.getInstance().hasShiftDown());
         } else {
             DisplayCache displayCache = this.getDisplayCache();
-            int cursorIndex = this.textFieldHelper.getCursorPos();
+            int cursorIndex = this.editor.cursor();
             int lineEndIndex = displayCache.findLineEnd(cursorIndex);
-            this.textFieldHelper.setCursorPos(lineEndIndex, Minecraft.getInstance().hasShiftDown());
+            this.moveCursor(lineEndIndex, Minecraft.getInstance().hasShiftDown());
         }
     }
 }

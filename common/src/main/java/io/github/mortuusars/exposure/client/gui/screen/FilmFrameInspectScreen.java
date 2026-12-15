@@ -24,7 +24,6 @@ import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.sdl.SDLScancode;
 
@@ -108,7 +107,7 @@ public class FilmFrameInspectScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
         float scale = (float) (zoom.get() * zoomFactor);
 
 
@@ -141,12 +140,12 @@ public class FilmFrameInspectScreen extends Screen {
         guiGraphics.pose().pushMatrix();
         // Places widgets above, because they will be covered when photo is zoomed in
 //        guiGraphics.pose().translate(0, 0);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
         guiGraphics.pose().popMatrix();
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         // Background is rendered manually in #render method.
         // Otherwise, background will be rendered on top
     }
@@ -192,8 +191,8 @@ public class FilmFrameInspectScreen extends Screen {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             float centerX = width / 2f;
             float centerY = height / 2f;
-            x = (float) Mth.clamp(x + dragX, -centerX, centerX);
-            y = (float) Mth.clamp(y + dragY, -centerY, centerY);
+            x = (float) Math.clamp(x + dragX, -centerX, centerX);
+            y = (float) Math.clamp(y + dragY, -centerY, centerY);
             return true;
         }
 

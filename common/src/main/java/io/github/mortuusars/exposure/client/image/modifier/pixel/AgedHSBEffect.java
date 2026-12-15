@@ -46,13 +46,13 @@ public class AgedHSBEffect implements PixelEffect {
         Color.HSB.RGBtoHSB(ARGB.red(tintColor), ARGB.green(tintColor), ARGB.blue(tintColor), tintHSB);
 
         // Luma is brighter than it would have been originally, but brighter looks better.
-        int luma = Mth.clamp((int) (0.45 * red + 0.65 * green + 0.2 * blue), 0, 255);
+        int luma = Math.clamp((int) (0.45 * red + 0.65 * green + 0.2 * blue), 0, 255);
         int tintedRGB = Color.HSB.HSBtoRGB(tintHSB[0], tintHSB[1], luma / 255f);
 
         // Blend two colors together:
-        int newBlue = Mth.clamp((int) Mth.lerp(tintOpacity, blue, ARGB.blue(tintedRGB)), 0, 255);
-        int newGreen = Mth.clamp((int) Mth.lerp(tintOpacity, green, ARGB.green(tintedRGB)), 0, 255);
-        int newRed = Mth.clamp((int) Mth.lerp(tintOpacity, red, ARGB.red(tintedRGB)), 0, 255);
+        int newBlue = Math.clamp((int) Mth.lerp(tintOpacity, blue, ARGB.blue(tintedRGB)), 0, 255);
+        int newGreen = Math.clamp((int) Mth.lerp(tintOpacity, green, ARGB.green(tintedRGB)), 0, 255);
+        int newRed = Math.clamp((int) Mth.lerp(tintOpacity, red, ARGB.red(tintedRGB)), 0, 255);
 
         return ARGB.color(alpha, newRed, newGreen, newBlue);
     }

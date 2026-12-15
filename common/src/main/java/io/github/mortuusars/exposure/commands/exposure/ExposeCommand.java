@@ -5,12 +5,12 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.ExposureServer;
+import io.github.mortuusars.exposure.network.Packets;
 import io.github.mortuusars.exposure.network.packet.clientbound.CaptureStartS2CP;
 import io.github.mortuusars.exposure.world.camera.capture.CaptureParameters;
 import io.github.mortuusars.exposure.world.camera.capture.CaptureType;
 import io.github.mortuusars.exposure.world.camera.frame.Frame;
 import io.github.mortuusars.exposure.world.level.storage.ExposureIdentifier;
-import io.github.mortuusars.exposure.network.Packets;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.CompoundTagArgument;
@@ -44,7 +44,7 @@ public class ExposeCommand {
         CaptureParameters captureParameters;
 
         try {
-            RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, context.getSource().registryAccess());
+            RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, context.getSource().holderLookups());
             captureParameters = CaptureParameters.CODEC.decode(ops, properties).getOrThrow().getFirst();
         } catch (Exception e) {
             context.getSource().sendFailure(Component.literal("Cannot decode properties: " + e.getMessage()));

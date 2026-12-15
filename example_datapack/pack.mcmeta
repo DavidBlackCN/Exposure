@@ -2,11 +2,11 @@
   "pack": {
     "description": "Exposure Example Datapack",
     "min_format": [
-      121,
+      129,
       0
     ],
     "max_format": [
-      121,
+      129,
       0
     ]
   }

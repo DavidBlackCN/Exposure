@@ -3,7 +3,6 @@ package io.github.mortuusars.exposure.client.image.modifier.pixel;
 import com.google.common.base.Preconditions;
 import io.github.mortuusars.exposure.util.color.Color;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public class HSBEffect implements PixelEffect {
     protected final float h, s, b;
@@ -32,8 +31,8 @@ public class HSBEffect implements PixelEffect {
 
         hsb[0] = (hsb[0] + h) % 1.0f;
         if (hsb[0] < 0) hsb[0] += 1.0f;
-        hsb[1] = Mth.clamp(hsb[1] * (s + 1), 0, 1);
-        hsb[2] = Mth.clamp(hsb[2] * (b + 1), 0, 1);
+        hsb[1] = Math.clamp(hsb[1] * (s + 1), 0, 1);
+        hsb[2] = Math.clamp(hsb[2] * (b + 1), 0, 1);
 
         return (alpha << 24) | Color.HSB.HSBtoRGB(hsb[0], hsb[1], hsb[2]);
     }

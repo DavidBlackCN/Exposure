@@ -1,17 +1,19 @@
 package io.github.mortuusars.exposure.commands.exposure;
 
 import com.google.gson.*;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.serialization.JsonOps;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.commands.argument.ColorPaletteArgument;
-import io.github.mortuusars.exposure.util.color.Color;
 import io.github.mortuusars.exposure.data.ColorPalette;
+import io.github.mortuusars.exposure.util.color.Color;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import org.jetbrains.annotations.Nullable;
 
 import javax.imageio.ImageIO;
@@ -25,31 +27,31 @@ public class PaletteCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> get() {
         return literal("palette")
                 .then(literal("export")
-                        .then(argument("palette", new ColorPaletteArgument())
+                        .then(argument("palette", new ColorPaletteArgument().toBrigadier())
                                 .then(literal("json")
-                                        .then(argument("file_path", StringArgumentType.string())
+                                        .then(argument("file_path", StringArgument.string())
                                                 .executes(context -> exportAsJson(context.getSource(),
-                                                        ColorPaletteArgument.getId(context, "palette"),
-                                                        StringArgumentType.getString(context, "file_path")))))
+                                                        IdentifierArgument.getId(context, "palette"),
+                                                        StringArgument.getString(context, "file_path")))))
                                 .then(literal("png")
-                                        .then(argument("file_path", StringArgumentType.string())
+                                        .then(argument("file_path", StringArgument.string())
                                                 .executes(context -> exportAsPng(context.getSource(),
-                                                        ColorPaletteArgument.getId(context, "palette"),
-                                                        StringArgumentType.getString(context, "file_path")))))))
+                                                        IdentifierArgument.getId(context, "palette"),
+                                                        StringArgument.getString(context, "file_path")))))))
                 .then(literal("convert")
                         .then(literal("json_to_png")
-                                .then(argument("file_path", StringArgumentType.string())
+                                .then(argument("file_path", StringArgument.string())
                                         .executes(context -> convertJsonToPng(context.getSource(),
-                                                StringArgumentType.getString(context, "file_path")))))
+                                                StringArgument.getString(context, "file_path")))))
                         .then(literal("png_to_json")
-                                .then(argument("file_path", StringArgumentType.string())
+                                .then(argument("file_path", StringArgument.string())
                                         .executes(context -> convertPngToJson(context.getSource(),
-                                                StringArgumentType.getString(context, "file_path"))))));
+                                                StringArgument.getString(context, "file_path"))))));
     }
 
     private static int exportAsJson(CommandSourceStack source, Identifier paletteId, String filePath) {
-        @Nullable ColorPalette palette = source.registryAccess().lookupOrThrow(Exposure.Registries.COLOR_PALETTE)
-                .get(paletteId).map(holder -> holder.value()).orElse(null);
+        @Nullable ColorPalette palette = source.holderLookups().lookupOrThrow(Exposure.Registries.COLOR_PALETTE)
+                .get(ResourceKey.create(Exposure.Registries.COLOR_PALETTE, paletteId)).map(holder -> holder.value()).orElse(null);
         if (palette == null) {
             source.sendFailure(Component.literal(paletteId + " is not found."));
             return 0;
@@ -71,8 +73,8 @@ public class PaletteCommand {
     }
 
     private static int exportAsPng(CommandSourceStack source, Identifier paletteId, String filePath) {
-        @Nullable ColorPalette palette = source.registryAccess().lookupOrThrow(Exposure.Registries.COLOR_PALETTE)
-                .get(paletteId).map(holder -> holder.value()).orElse(null);
+        @Nullable ColorPalette palette = source.holderLookups().lookupOrThrow(Exposure.Registries.COLOR_PALETTE)
+                .get(ResourceKey.create(Exposure.Registries.COLOR_PALETTE, paletteId)).map(holder -> holder.value()).orElse(null);
         if (palette == null) {
             source.sendFailure(Component.literal(paletteId + " is not found."));
             return 0;

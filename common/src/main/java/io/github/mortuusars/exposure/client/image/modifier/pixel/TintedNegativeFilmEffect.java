@@ -2,7 +2,6 @@ package io.github.mortuusars.exposure.client.image.modifier.pixel;
 
 import io.github.mortuusars.exposure.world.camera.FilmColor;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public class TintedNegativeFilmEffect implements PixelEffect {
     private final FilmColor tintColor;
@@ -24,7 +23,7 @@ public class TintedNegativeFilmEffect implements PixelEffect {
 
         // Modify opacity to make lighter colors transparent, like in real film.
         int brightness = (red + green + blue) / 3;
-        int opacity = (int) Mth.clamp(brightness * 1.5f, 0, 255);
+        int opacity = (int) Math.clamp(brightness * 1.5f, 0, 255);
         alpha = (alpha * opacity) / 255;
 
         // Invert

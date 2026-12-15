@@ -1,5 +1,5 @@
 // Architectury Plugin 3.x still looks up this legacy task while configuring its
-// common-source transformer. Minecraft 26.3 is unobfuscated, so no remapping is
+// common-source transformer. Minecraft 26.4 is unobfuscated, so no remapping is
 // performed; the placeholder keeps the transformer configuration available.
 tasks.register("remapJar", net.fabricmc.loom.task.RemapJarTask)
 
@@ -42,7 +42,7 @@ dependencies {
     compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
 
     compileOnlyApi "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
-    compileOnly("maven.modrinth:shoulder-surfing-reloaded:N8UWreTM")
+    compileOnly("maven.modrinth:shoulder-surfing-reloaded:m86JNEiN")
 
     compileOnly("maven.modrinth:real-camera:${realcamera_fabric_version}")
     testImplementation(platform("org.junit:junit-bom:${project.property("jupiterVersion")}"))

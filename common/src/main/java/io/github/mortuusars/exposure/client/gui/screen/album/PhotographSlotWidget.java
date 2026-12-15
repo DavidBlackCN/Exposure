@@ -1,5 +1,6 @@
 package io.github.mortuusars.exposure.client.gui.screen.album;
 
+import net.minecraft.core.Holder;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.mortuusars.exposure.Exposure;
@@ -14,7 +15,7 @@ import io.github.mortuusars.exposure.world.item.util.ItemAndStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -77,7 +78,7 @@ public class PhotographSlotWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         ItemStack photograph = getPhotograph();
 
         if (photograph.getItem() instanceof PhotographItem) {
@@ -114,11 +115,11 @@ public class PhotographSlotWidget extends AbstractWidget {
         }
 
         WidgetSprites sprites = hasPhotograph ? SPRITES : EMPTY_SPRITES;
-        Identifier resourceLocation = sprites.get(isActive(), isHoveredOrFocused());
+        Identifier resourceLocation = sprites.get(isActive(), isHighlighted());
         if (!editable && !hasPhotograph) {
             resourceLocation = sprites.get(isActive(), false);
         }
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, getX(), getY(), width, height);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, resourceLocation, getX(), getY(), width, height);
     }
 
     public void renderTooltip(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
@@ -204,7 +205,7 @@ public class PhotographSlotWidget extends AbstractWidget {
         }
 
         Minecrft.get().gui.setScreen(new ChildPhotographScreen(parent, List.of(new ItemAndStack<>(photograph))));
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.PHOTOGRAPH_RUSTLE.get(),
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.PHOTOGRAPH_RUSTLE.get()),
                         Minecrft.level().getRandom().nextFloat() * 0.2f + 1.3f, 0.75f));
         return true;
     }

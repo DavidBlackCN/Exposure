@@ -8,11 +8,13 @@
     "${mod_authors}"
   ],
   "contributors": [
-    "Mortuusars (original creator)"
+    "Mortuusars (original creator)",
+    "DavidBlackCN (Fabric 26.4 port)"
   ],
   "contact": {
     "homepage": "${mod_page}",
-    "sources": "${mod_github}"
+    "sources": "${mod_github}",
+    "issues": "${mod_issues}"
   },
   "license": "${mod_license}",
   "icon": "icon.png",

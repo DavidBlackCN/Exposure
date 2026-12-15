@@ -45,7 +45,7 @@ public class LoadCommand {
         CaptureParameters captureParameters;
 
         try {
-            RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, context.getSource().registryAccess());
+            RegistryOps<Tag> ops = RegistryOps.create(NbtOps.INSTANCE, context.getSource().holderLookups());
             captureParameters = CaptureParameters.CODEC.decode(ops, properties).getOrThrow().getFirst();
         } catch (Exception e) {
             context.getSource().sendFailure(Component.literal("Cannot decode properties: " + e.getMessage()));

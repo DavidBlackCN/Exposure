@@ -5,7 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -73,7 +73,7 @@ public class BetterTutorialToast implements Toast {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, Font font, long timeSinceLastVisible) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, backgroundSprite, 0, 0, this.width(), this.height());
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, backgroundSprite, 0, 0, this.width(), this.height());
         this.icon.render(guiGraphics, 6, 6);
         if (this.message == null) {
             guiGraphics.text(font, this.title, 30, 12, 0xFF500050, false);

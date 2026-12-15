@@ -200,7 +200,7 @@ public class CameraStandEntity extends Entity implements CameraHolder {
     public float getCooldownPercent() {
         float cooldownTime = getCooldownTime();
         float cooldown = getCooldown();
-        return Mth.clamp(cooldown / cooldownTime, 0.0F, 1.0F);
+        return Math.clamp(cooldown / cooldownTime, 0.0F, 1.0F);
     }
 
     public boolean isMalfunctioned() {
@@ -788,15 +788,6 @@ public class CameraStandEntity extends Entity implements CameraHolder {
     }
 
     // --
-
-    @Override
-    protected void lerpPositionAndRotationStep(int steps, double x, double y, double z, double yRot, double xRot) {
-        this.setPos(x, y, z);
-        // this method is called when client receives packet from server,
-        // and it makes camera rotation jump around and be janky.
-        // we sync rotations manually instead
-        // this.setRot(yRot, xRot);
-    }
 
     public void syncRotationToClientsIfNeeded() {
         if (isClientSide()) return;

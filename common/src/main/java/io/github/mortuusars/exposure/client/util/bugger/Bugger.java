@@ -16,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -40,8 +39,8 @@ public class Bugger {
         if (key == InputConstants.KEY_DOWN) down();
         if (key == InputConstants.KEY_INSERT) zoom = 0;
         if (key == InputConstants.KEY_HOME) scroll = 0;
-        if (key == InputConstants.KEY_LEFT) page = Mth.clamp(page - 1, -1, 1);
-        if (key == InputConstants.KEY_RIGHT) page = Mth.clamp(page + 1, -1, 1);
+        if (key == InputConstants.KEY_LEFT) page = Math.clamp(page - 1, -1, 1);
+        if (key == InputConstants.KEY_RIGHT) page = Math.clamp(page + 1, -1, 1);
 
         if (key == InputConstants.KEY_END) test();
         return false;
@@ -50,8 +49,8 @@ public class Bugger {
     public static boolean onKeyRepeat(int key, int scanCode, int modifiers) {
         if (key == InputConstants.KEY_UP) up();
         if (key == InputConstants.KEY_DOWN) down();
-        if (key == InputConstants.KEY_LEFT) page = Mth.clamp(page - 1, -1, 1);
-        if (key == InputConstants.KEY_RIGHT) page = Mth.clamp(page + 1, -1, 1);
+        if (key == InputConstants.KEY_LEFT) page = Math.clamp(page - 1, -1, 1);
+        if (key == InputConstants.KEY_RIGHT) page = Math.clamp(page + 1, -1, 1);
         return false;
     }
 
@@ -130,7 +129,7 @@ public class Bugger {
         List<String> tagLines = getTagPageLines();
 
         int maxScroll = Math.max(tagLines.size() - 8, 0);
-        scroll = Mth.clamp(scroll, 0, maxScroll);
+        scroll = Math.clamp(scroll, 0, maxScroll);
 
         List<String> lines = tagLines.stream().skip(scroll).toList();
 

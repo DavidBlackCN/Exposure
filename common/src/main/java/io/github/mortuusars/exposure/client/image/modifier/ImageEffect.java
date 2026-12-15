@@ -10,7 +10,6 @@ import io.github.mortuusars.exposure.world.camera.ColorChannel;
 import io.github.mortuusars.exposure.util.Rect2i;
 import io.github.mortuusars.exposure.world.camera.film.properties.HSB;
 import io.github.mortuusars.exposure.world.camera.film.properties.Levels;
-import net.minecraft.util.Mth;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -47,7 +46,7 @@ public interface ImageEffect {
     }
 
     static ImageEffect noise(float noise) {
-        return noise != 0f ? new NoiseEffect(Mth.clamp(noise, 0f, 1f)) : EMPTY;
+        return noise != 0f ? new NoiseEffect(Math.clamp(noise, 0f, 1f)) : EMPTY;
     }
 
     static ImageEffect levels(Levels levels) {

@@ -1,5 +1,6 @@
 package io.github.mortuusars.exposure.client.gui.screen.test;
 
+import net.minecraft.core.Holder;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.mortuusars.exposure.Exposure;
 import io.github.mortuusars.exposure.ExposureClient;
@@ -101,7 +102,7 @@ public class TestImageScreen extends Screen {
 
 
         MultiLineTextWidget toneLabel = new MultiLineTextWidget(labelX, y, Component.literal("Tone"), font);
-        addRenderableOnly(toneLabel);
+        renderables.add(toneLabel);
         rightPaneWidgets.add(toneLabel);
         y += font.lineHeight;
 
@@ -131,7 +132,7 @@ public class TestImageScreen extends Screen {
 
 
         MultiLineTextWidget levelsLabel = new MultiLineTextWidget(labelX, y, Component.literal("Levels"), font);
-        addRenderableOnly(levelsLabel);
+        renderables.add(levelsLabel);
         rightPaneWidgets.add(levelsLabel);
         y += font.lineHeight;
 
@@ -177,7 +178,7 @@ public class TestImageScreen extends Screen {
 
 
         MultiLineTextWidget hsbLabel = new MultiLineTextWidget(labelX, y, Component.literal("HSB"), font);
-        addRenderableOnly(hsbLabel);
+        renderables.add(hsbLabel);
         rightPaneWidgets.add(hsbLabel);
         y += font.lineHeight;
 
@@ -206,7 +207,7 @@ public class TestImageScreen extends Screen {
         y += spacingBetweenGroups;
 
         MultiLineTextWidget colorBalanceLabel = new MultiLineTextWidget(labelX, y, Component.literal("Color Balance"), font);
-        addRenderableOnly(colorBalanceLabel);
+        renderables.add(colorBalanceLabel);
         rightPaneWidgets.add(colorBalanceLabel);
         y += font.lineHeight;
 
@@ -236,7 +237,7 @@ public class TestImageScreen extends Screen {
 
 
         MultiLineTextWidget effectsLabel = new MultiLineTextWidget(labelX, y, Component.literal("Effects"), font);
-        addRenderableOnly(effectsLabel);
+        renderables.add(effectsLabel);
         rightPaneWidgets.add(effectsLabel);
         y += font.lineHeight;
 
@@ -276,13 +277,13 @@ public class TestImageScreen extends Screen {
 
     protected void capture() {
         if (isCapturing) {
-            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 1f));
+            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get())));
             io.github.mortuusars.exposure.util.PlayerUtil.displayClientMessage(Minecrft.player(), Component.literal("Capture is in progress."), false);
             return;
         }
         isCapturing = true;
 
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.SHUTTER_OPEN.get(), 1f));
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.SHUTTER_OPEN.get())));
 
         ExposureClient.cycles().enqueueTask(Capture.of(Capture.screenshot(), CaptureAction.hideGui())
                 .handleErrorAndGetResult(err -> Minecrft.execute(() ->
@@ -295,7 +296,7 @@ public class TestImageScreen extends Screen {
 
     protected void applyEdits() {
         if (renderableImage == null) {
-            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 1f));
+            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get())));
             io.github.mortuusars.exposure.util.PlayerUtil.displayClientMessage(Minecrft.player(), Component.literal("No image to modify."), false);
             return;
         }
@@ -326,7 +327,7 @@ public class TestImageScreen extends Screen {
                     .modifyWith(ImageEffect.optional(aged.selected(), ImageEffect.AGED));
             ExposureClient.imageRenderer().clearCacheOf("test_image");
         } catch (Exception e) {
-            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get(), 1f));
+            Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.CAMERA_GENERIC_CLICK.get())));
             io.github.mortuusars.exposure.util.PlayerUtil.displayClientMessage(Minecrft.player(), Component.literal("Failed to apply edits. " + e.getMessage()), false);
             Exposure.LOGGER.error("Failed to apply edits: ", e);
         }
@@ -345,15 +346,15 @@ public class TestImageScreen extends Screen {
         this.renderableImage = RenderableImage.of("test_image", image);
         applyEdits();
         ExposureClient.imageRenderer().clearCacheOf("test_image");
-        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Exposure.SoundEvents.SHUTTER_CLOSE.get(), 1f));
+        Minecrft.get().getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.SHUTTER_CLOSE.get())));
         isCapturing = false;
     }
 
     // --
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
 
         fillHorizontalGradient(guiGraphics, width - 100, -500, width, height + 500, 0x00000000, 0xBB111111);
 
@@ -408,16 +409,16 @@ public class TestImageScreen extends Screen {
             for (AbstractWidget widget : rightPaneWidgets) {
                 widget.setY(widget.getY() + yChange);
                 if (widget.getY() < 5 || widget.getY() + widget.getHeight() > height - 5) {
-                    widget.visible = false;
+                    widget.setVisible(false);
                 } else {
-                    widget.visible = true;
+                    widget.setVisible(true);
                 }
             }
 
             return true;
         }
 
-        scale = Mth.clamp(scale + 0.2f * value, 0.2f, 2f);
+        scale = Math.clamp(scale + 0.2f * value, 0.2f, 2f);
 
         return true;
     }

@@ -1,5 +1,6 @@
 package io.github.mortuusars.exposure.client.gui.screen.album;
 
+import net.minecraft.core.Holder;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import io.github.mortuusars.exposure.Config;
@@ -40,7 +41,7 @@ import java.util.function.Consumer;
 
 public class AlbumViewScreen extends Screen {
     protected final Pager pager = new Pager()
-            .setChangeSound(new SoundEffect(() -> SoundEvents.BOOK_PAGE_TURN))
+            .setChangeSound(new SoundEffect(() -> SoundEvents.BOOK_PAGE_TURN.value()))
             .onPageChanged(this::onSpreadChanged);
 
     protected final KeyBindings keyBindings = KeyBindings.of(
@@ -156,14 +157,16 @@ public class AlbumViewScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        super.extractRenderState(guiGraphics);
         renderTooltip(guiGraphics, mouseX, mouseY);
 
         for (Page page : pages) {
             AbstractWidget noteWidget = page.noteWidget();
             if (noteWidget instanceof TextBlock textBlock) {
-                textBlock.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                textBlock.extractRenderState(guiGraphics);
             }
         }
 
@@ -172,7 +175,7 @@ public class AlbumViewScreen extends Screen {
 
     protected void renderTooltip(GuiGraphicsExtractor guiGraphics, int x, int y) {
         for (Page page : pages) {
-            if (page.photographWidget().isHoveredOrFocused()) {
+            if (page.photographWidget().isHighlighted()) {
                 page.photographWidget().renderTooltip(guiGraphics, x, y);
                 return;
             }
@@ -180,7 +183,9 @@ public class AlbumViewScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
         extractTransparentBackground(guiGraphics);
 
         io.github.mortuusars.exposure.client.util.GuiUtil.blit(guiGraphics, AlbumGUI.TEXTURE, leftPos, topPos, 0, 0, 0,
@@ -268,7 +273,7 @@ public class AlbumViewScreen extends Screen {
 
         Minecrft.get().gui.setScreen(new ChildPhotographScreen(this, List.of(new ItemAndStack<>(photograph))));
         Minecrft.get().getSoundManager()
-                .play(SimpleSoundInstance.forUI(Exposure.SoundEvents.PHOTOGRAPH_RUSTLE.get(),
+                .play(SimpleSoundInstance.forUI(Holder.direct(Exposure.SoundEvents.PHOTOGRAPH_RUSTLE.get()),
                         Minecrft.level().getRandom().nextFloat() * 0.2f + 1.3f, 0.75f));
     }
 

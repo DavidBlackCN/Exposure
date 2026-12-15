@@ -5,7 +5,7 @@ import io.github.mortuusars.exposure.Exposure;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 public interface ToastIcon {
     ToastIcon MOVEMENT_KEYS = new TutorialIcon(TutorialToast.Icons.MOVEMENT_KEYS);
@@ -29,7 +29,7 @@ public interface ToastIcon {
         }
 
         public void render(GuiGraphicsExtractor guiGraphics, int x, int y) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, x, y, 20, 20);
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED, this.sprite, x, y, 20, 20);
         }
     }
 

@@ -52,9 +52,9 @@ public class AgedHSLUVEffect implements PixelEffect {
         double[] rgb = HUSLColorConverter.hsluvToRgb(hsluv);
 
         // Blend two colors together:
-        int newRed = Mth.clamp((int) Mth.lerp(tintOpacity, red, rgb[0] * 255), 0, 255);
-        int newGreen = Mth.clamp((int) Mth.lerp(tintOpacity, green, rgb[1] * 255), 0, 255);
-        int newBlue = Mth.clamp((int) Mth.lerp(tintOpacity, blue, rgb[2] * 255), 0, 255);
+        int newRed = Math.clamp((int) Mth.lerp(tintOpacity, red, rgb[0] * 255), 0, 255);
+        int newGreen = Math.clamp((int) Mth.lerp(tintOpacity, green, rgb[1] * 255), 0, 255);
+        int newBlue = Math.clamp((int) Mth.lerp(tintOpacity, blue, rgb[2] * 255), 0, 255);
 
         return ARGB.color(alpha, newRed, newGreen, newBlue);
     }

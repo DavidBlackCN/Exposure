@@ -31,7 +31,7 @@ public class LecternAlbumMenu extends AbstractContainerMenu {
         checkContainerSize(container, SLOT_COUNT);
         checkContainerDataCount(data, DATA_COUNT);
 
-        this.addSlot(new Slot(container, 0, -999, -999) {
+        this.addSlot(new Slot(container, 0, -999, -999, Slot.Section.CONTAINER) {
             @Override
             public void setChanged() {
                 super.setChanged();

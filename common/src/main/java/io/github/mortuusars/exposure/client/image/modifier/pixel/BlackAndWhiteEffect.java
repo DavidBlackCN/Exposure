@@ -1,7 +1,6 @@
 package io.github.mortuusars.exposure.client.image.modifier.pixel;
 
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public class BlackAndWhiteEffect implements PixelEffect {
     protected final float rWeight;
@@ -27,7 +26,7 @@ public class BlackAndWhiteEffect implements PixelEffect {
         int green = ARGB.green(colorARGB);
         int blue = ARGB.blue(colorARGB);
 
-        int value = Mth.clamp((int) (rWeight * red + gWeight * green + bWeight * blue), 0, 255);
+        int value = Math.clamp((int) (rWeight * red + gWeight * green + bWeight * blue), 0, 255);
         return ARGB.color(alpha, value, value, value);
     }
 

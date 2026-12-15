@@ -17,7 +17,7 @@ public class FilteredSlot extends Slot {
 
     public FilteredSlot(Container container, int slot, int x, int y, int maxStackSize, Consumer<SlotChangedArgs> onItemChanged,
                         Predicate<ItemStack> mayPlacePredicate) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.INPUT);
         Preconditions.checkArgument(maxStackSize > 0 && maxStackSize <= 64, maxStackSize + " is not valid. (1-64)");
         this.slot = slot;
         this.maxStackSize = maxStackSize;

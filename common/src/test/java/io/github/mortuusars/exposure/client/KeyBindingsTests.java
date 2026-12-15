@@ -31,7 +31,7 @@ class KeyBindingsTests {
         assertFalse(key.matches(InputConstants.KEY_EQUALS, '=', InputConstants.RELEASE, 0));
         AtomicInteger calls = new AtomicInteger();
         var binding = Key.release(InputConstants.KEY_EQUALS).executes(() -> { calls.incrementAndGet(); });
-        KeyEvent event = new KeyEvent(InputConstants.KEY_EQUALS, '=', 0);
+        KeyEvent event = new KeyEvent(InputConstants.KEY_EQUALS, '=', 0, false);
         assertFalse(binding.keyPressed(event));
         assertTrue(binding.keyReleased(event));
         assertEquals(1, calls.get());

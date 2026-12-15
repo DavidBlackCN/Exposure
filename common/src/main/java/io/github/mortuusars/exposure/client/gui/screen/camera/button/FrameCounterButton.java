@@ -29,7 +29,7 @@ public class FrameCounterButton extends ImageButton {
     }
 
     @Override
-    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float pPartialTick) {
+    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
         MutableComponent tooltipComponent = Component.translatable("gui.exposure.camera_controls.film_frame_counter.tooltip");
         if (!cameraHasFilmRoll()) {
             tooltipComponent.append(CommonComponents.NEW_LINE)
@@ -38,7 +38,7 @@ public class FrameCounterButton extends ImageButton {
         }
         setTooltip(Tooltip.create(tooltipComponent));
 
-        super.extractContents(guiGraphics, mouseX, mouseY, pPartialTick);
+        super.extractContents(guiGraphics);
 
         String text = createText();
 

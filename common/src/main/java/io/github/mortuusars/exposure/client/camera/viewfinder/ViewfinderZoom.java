@@ -46,7 +46,7 @@ public class ViewfinderZoom {
     public void zoom(ZoomDirection direction, boolean precise) {
         currentFov = getCurrentFov();
 
-        double step = ZOOM_STEP * (1f - Mth.clamp((focalRange.min() - currentFov) / focalRange.min(), 0.3f, 1f));
+        double step = ZOOM_STEP * (1f - Math.clamp((focalRange.min() - currentFov) / focalRange.min(), 0.3f, 1f));
         double inertia = Math.abs(targetFov - currentFov) * 0.8f; // Faster zoom if mouse scrolled rapidly.
         double change = step + inertia;
         if (precise) {
